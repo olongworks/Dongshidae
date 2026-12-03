@@ -439,6 +439,7 @@ const MASK = 2;                        // 육지 판정용 마스크 해상도 (
 const LEVELS = [{step: 3}, {step: 1.5}]; // 기본 점 간격, 확대했을 때 더 촘촘한 간격
 let landMask = null, landPath = null;
 let currentList = [];
+let indexKey = '', indexShown = 12;
 let heatKey = '';
 
 function svgNode(tag, attrs) {
@@ -702,8 +703,13 @@ window.addEventListener('blur', clearPointer);
 document.addEventListener('visibilitychange', () => { if (document.hidden) clearPointer(); });
 
 // 화면 좌표 ↔ 지도 좌표
-const view = () => ({w: MAP_W / state.zoom, h: MAP_H / state.zoom});
+// 지도 상자의 가로세로 비율을 그대로 써서 지도가 찌그러지지 않습니다.
+// 휴대폰처럼 상자가 세로로 길면, 빈 공간이 생기지 않도록 최소 배율을 높입니다.
+const aspect = () => (viewport.clientHeight || MAP_H) / (viewport.clientWidth || MAP_W);
+const minZoom = () => Math.max(1, MAP_W * aspect() / MAP_H);
+const view = () => { const w = MAP_W / state.zoom; return {w, h: w * aspect()}; };
 function clampView() {
+  state.zoom = Math.max(minZoom(), Math.min(MAX_ZOOM, state.zoom));
   const {w, h} = view();
   state.x = Math.max(0, Math.min(MAP_W - w, state.x));
   state.y = Math.max(0, Math.min(MAP_H - h, state.y));
@@ -717,16 +723,17 @@ function transform() {
     const {w, h} = view();
     svg.setAttribute('viewBox', `${state.x} ${state.y} ${w} ${h}`);
     $('#zoom-reset').textContent = `${Math.round(state.zoom * 10) / 10}×`;
-    $('#zoom-out').disabled = state.zoom <= 1;
+    $('#zoom-out').disabled = state.zoom <= minZoom() + .01;
     $('#zoom-in').disabled = state.zoom >= MAX_ZOOM;
     tooltip.hidden = true;
     paintDots();
     renderMarkers(currentList);
+    if (duel.active) renderDuelPins();
   });
 }
 const MAX_ZOOM = 8;
 function zoomAt(next, sx, sy) {
-  next = Math.max(1, Math.min(MAX_ZOOM, next));
+  next = Math.max(minZoom(), Math.min(MAX_ZOOM, next));
   const {w, h} = view();
   const mx = state.x + sx / viewport.clientWidth * w, my = state.y + sy / viewport.clientHeight * h;
   state.zoom = next;
@@ -737,7 +744,7 @@ function zoomAt(next, sx, sy) {
 }
 $('#zoom-in').onclick = () => zoomAt(state.zoom * 1.6, viewport.clientWidth / 2, viewport.clientHeight / 2);
 $('#zoom-out').onclick = () => zoomAt(state.zoom / 1.6, viewport.clientWidth / 2, viewport.clientHeight / 2);
-$('#zoom-reset').onclick = () => { state.zoom = 1; state.x = state.y = 0; transform(); };
+$('#zoom-reset').onclick = () => { state.zoom = minZoom(); state.x = (MAP_W - view().w) / 2; state.y = 0; transform(); };
 viewport.addEventListener('wheel', e => {
   if (fishing.active || e.target.closest('#map-story')) return;
   e.preventDefault();
@@ -752,13 +759,32 @@ viewport.addEventListener('pointerdown', e => {
   viewport.classList.add('dragging');
 });
 viewport.addEventListener('pointermove', e => {
-  if (!drag) return;
+  if (!drag || pinch) return;
   const {w, h} = view();
   state.x = drag.panX - (e.clientX - drag.x) / viewport.clientWidth * w;
   state.y = drag.panY - (e.clientY - drag.y) / viewport.clientHeight * h;
   transform();
 });
 const endDrag = () => { drag = null; viewport.classList.remove('dragging'); };
+// 두 손가락으로 벌리고 오므려 확대·축소합니다.
+const touches = new Map();
+let pinch = null;
+const pinchState = () => {
+  const [a, b] = [...touches.values()];
+  const box = viewport.getBoundingClientRect();
+  return {d: Math.hypot(a.x - b.x, a.y - b.y) || 1, mx: (a.x + b.x) / 2 - box.left, my: (a.y + b.y) / 2 - box.top};
+};
+viewport.addEventListener('pointerdown', e => {
+  if (e.pointerType !== 'touch') return;
+  touches.set(e.pointerId, {x: e.clientX, y: e.clientY});
+  if (touches.size === 2) { pinch = {...pinchState(), zoom: state.zoom}; drag = null; }
+});
+viewport.addEventListener('pointermove', e => {
+  if (!touches.has(e.pointerId)) return;
+  touches.set(e.pointerId, {x: e.clientX, y: e.clientY});
+  if (pinch && touches.size >= 2) { const now = pinchState(); zoomAt(pinch.zoom * now.d / pinch.d, now.mx, now.my); }
+});
+for (const type of ['pointerup', 'pointercancel']) viewport.addEventListener(type, e => { touches.delete(e.pointerId); if (touches.size < 2) pinch = null; });
 viewport.addEventListener('pointerup', endDrag);
 viewport.addEventListener('pointercancel', endDrag);
 
@@ -1133,7 +1159,11 @@ function render(windowOverride) {
 
   const index = $('#events');
   index.replaceChildren();
-  list.forEach((e, i) => {
+  const INDEX_STEP = 12;
+  if (indexKey !== `${state.year}/${state.window}/${state.category}/${state.topic}`) { indexKey = `${state.year}/${state.window}/${state.category}/${state.topic}`; indexShown = INDEX_STEP; }
+  const selectedAt = list.findIndex(e => e.id === state.selected);
+  const shown = Math.max(indexShown, selectedAt + 1);
+  list.slice(0, shown).forEach((e, i) => {
     const li = node('li');
     const b = node('button', activeIn(e, state.year) ? 'on' : '');
     b.setAttribute('aria-pressed', String(e.id === state.selected));
@@ -1143,6 +1173,13 @@ function render(windowOverride) {
     index.append(li);
   });
   if (!list.length) index.append(node('li', 'empty', '수록된 사건이 없습니다. 시간 범위를 넓히거나 다른 연도로 이동해보세요.'));
+  if (list.length > shown) {
+    const li = node('li', 'index-more');
+    const more = node('button', 'index-more-button', `더 보기 · ${list.length - shown}개 남음`);
+    more.onclick = () => { indexShown = shown + 24; render(); };
+    li.append(more);
+    index.append(li);
+  }
 
   const years = eventYears();
   $('#previous').disabled = !years.some(y => y < state.year);
@@ -1544,7 +1581,7 @@ function renderDuel() {
     look.onclick = () => { const target = duel.answer.right ? earlier : duel.pair[duel.answer.index]; closeDuel(); openLearningEvent(target); };
     foot.append(look, next);
   } else {
-    foot.append(node('p', 'duel-result', '연도를 몰라도 괜찮아요. 감으로 골라보세요. ← → 키로도 고를 수 있어요.'));
+    foot.append(node('p', 'duel-result', globalThis.matchMedia?.('(max-width: 700px)').matches ? '연도를 몰라도 괜찮아요. 감으로 골라보세요.' : '연도를 몰라도 괜찮아요. 감으로 골라보세요. ← → 키로도 고를 수 있어요.'));
   }
   panel.append(head, cards, foot);
   renderDuelPins();
@@ -1555,11 +1592,12 @@ function renderDuelPins() {
   pins.hidden = !duel.active;
   pins.replaceChildren();
   if (!duel.active || !duel.pair) return;
+  const {w} = view(), scale = viewport.clientWidth / w;
   duel.pair.forEach((e, i) => {
     const [x, y] = project(e.lon, e.lat);
     const pin = node('span', 'duel-pin mono', i ? 'B' : 'A');
-    pin.style.left = `${x / MAP_W * 100}%`;
-    pin.style.top = `${y / MAP_H * 100}%`;
+    pin.style.left = `${Math.round((x - state.x) * scale)}px`;
+    pin.style.top = `${Math.round((y - state.y) * scale)}px`;
     if (duel.answer) pin.append(node('small', '', dateLabel(e)));
     pins.append(pin);
   });
@@ -1574,5 +1612,10 @@ if (restored) {
 }
 
 render();
+// 휴대폰처럼 지도가 확대된 채 시작하면, 고른 사건을 가운데에 둡니다.
+if (minZoom() > 1.05) {
+  const first = events.find(e => e.id === state.selected && !e.unmapped);
+  if (first) { const [x, y] = project(first.lon, first.lat), {w, h} = view(); state.x = x - w / 2; state.y = y - h / 2; }
+}
 transform();
 loadLand();
