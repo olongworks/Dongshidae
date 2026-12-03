@@ -6,4 +6,4 @@ createServer(async(req,res)=>{
  if(!file){res.writeHead(404).end();return}
  try{const bytes=await readFile(new URL(file[0],import.meta.url));res.writeHead(200,{'Content-Type':file[1],'Cache-Control':'no-cache'}).end(bytes)}
  catch{res.writeHead(500).end()}
-}).listen(4176,'127.0.0.1',()=>console.log('동시대 http://127.0.0.1:4176'));
+}).listen(Number(process.env.PORT || 4176),process.env.HOST || '127.0.0.1',()=>console.log('Dongshidae server ready'));

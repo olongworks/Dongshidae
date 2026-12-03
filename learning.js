@@ -1,12 +1,17 @@
-export const MIN_YEAR = -3500, MAX_YEAR = 2026;
+export const MIN_YEAR = -540998050, MAX_YEAR = 2026;
+export const HUMAN_MIN = -12000;
+export const isDeepTime = year => year < HUMAN_MIN;
+export const domainBounds = year => isDeepTime(year) ? [MIN_YEAR, HUMAN_MIN - 1] : [HUMAN_MIN, MAX_YEAR];
+export const ageLabel = years => years >= 100000000 ? `${+(years/100000000).toFixed(3)}억 년` : years >= 10000 ? `${+(years/10000).toFixed(2)}만 년` : `${years.toLocaleString('ko-KR')}년`;
 // 역사적 연대에는 0년이 없습니다. 간격 연산은 연속 좌표로 변환합니다.
 export const yearIndex = year => year < 0 ? year + 1 : year;
 export const indexYear = index => index <= 0 ? index - 1 : index;
 export const advanceYear = (year, amount) => indexYear(yearIndex(year) + amount);
 export const yearDistance = (a, b) => Math.abs(yearIndex(a) - yearIndex(b));
-export const yearLabel = year => year < 0 ? `기원전 ${Math.abs(year)}` : `서기 ${year}`;
+export const yearLabel = year => isDeepTime(year) ? `${ageLabel(1950 - year)} 전` : year < 0 ? `기원전 ${Math.abs(year)}` : `서기 ${year}`;
 export function intervalLabel(start, end) {
   if (start === end) return yearLabel(start);
+  if (isDeepTime(start) || isDeepTime(end)) return `${yearLabel(start)} – ${yearLabel(end)}`;
   if (start < 0 && end < 0) return `기원전 ${-start}–${-end}`;
   if (start > 0 && end > 0) return `${start}–${end}`;
   return `${yearLabel(start)}–${yearLabel(end)}`;
@@ -19,6 +24,13 @@ export function parseYearHash(hash) {
 }
 // 탐색 편의를 위한 세계사 구간이며, 모든 지역이 같은 단계로 발전했다는 뜻은 아닙니다.
 export const eras = [
+{"id": "paleo", "start": -540998050, "end": -251998051, "title": "고생대", "focus": -540998050, "window": 2000000, "summary": "바다의 동물 다양화에서 페름기 말 대멸종까지. 연대는 근삿값이며 지도는 현재 지형입니다.", "question": "", "anchors": ["캄브리아기의 동물 다양화"]},
+{"id": "triassic", "start": -251998050, "end": -200998051, "title": "트라이아스기", "focus": -229998050, "window": 20000000, "summary": "대멸종 이후 생태계가 재편되고 초기 공룡이 등장합니다. 표시는 현재의 대표 화석 발견지입니다.", "question": "", "anchors": ["초기 공룡의 등장", "트라이아스기 말 대멸종"]},
+{"id": "jurassic", "start": -200998050, "end": -144998051, "title": "쥐라기", "focus": -149998050, "window": 5000000, "summary": "대형 공룡과 초기 새의 화석을 만나는 시기입니다. 현재의 대륙 모양은 당시와 다릅니다.", "question": "", "anchors": ["스테고사우루스의 시대", "시조새의 시대"]},
+{"id": "cretaceous", "start": -144998050, "end": -65998051, "title": "백악기", "focus": -67998050, "window": 5000000, "summary": "티라노사우루스가 살던 시대와 비조류 공룡의 멸종을 살펴봅니다.", "question": "", "anchors": ["티라노사우루스의 시대"]},
+{"id": "cenozoic", "start": -65998050, "end": -2998051, "title": "신생대", "focus": -65998050, "window": 1000000, "summary": "충돌과 대멸종 뒤에도 새는 살아남았습니다. 새는 오늘날까지 이어진 공룡 계통입니다.", "question": "", "anchors": ["칙술루브 충돌과 비조류 공룡 멸종"]},
+{"id": "humans", "start": -2998050, "end": -12001, "title": "초기 인류", "focus": -298050, "window": 100000, "summary": "석기와 현생 인류, 동굴 그림의 흔적을 따라갑니다. 한 지점이 인류 전체의 기원을 뜻하지 않습니다.", "question": "", "anchors": ["올도완 석기 전통", "호모 사피엔스의 등장", "쇼베 동굴의 그림"]},
+{"id": "prehistory", "start": -12000, "end": -3501, "title": "농경과 선사 사회", "focus": -9600, "window": 2500, "summary": "정착과 의례, 농경 생활이 여러 지역에서 서로 다른 속도로 발전했습니다.", "question": "", "anchors": ["괴베클리 테페의 기념 건축", "차탈회위크의 정착 사회"]},
  {id:'cities',start:-3500,end:-1201,title:'도시·문자·초기 국가',focus:-2500,window:250,
   summary:'농업 생산과 교역이 확대되면서 도시와 왕권, 세금과 기록의 체계가 등장합니다. 메소포타미아·이집트·인더스·중국뿐 아니라 안데스의 초기 도시도 함께 살펴봅니다.',
   question:'도시를 운영하려면 어떤 기술과 권력이 필요했을까요?',
@@ -67,6 +79,12 @@ export const eras = [
 export const eraFor = year => eras.find(era => year >= era.start && year <= era.end);
 // 인과관계를 단정하는 선이 아니라, 비교하며 읽을 수 있는 주제별 읽기 순서입니다.
 export const readingPaths = [
+ {title:'러시아·우크라이나 전쟁',titles:['크림반도 병합 시도와 유엔 결의','러시아의 우크라이나 전면 침공','부차 민간인 살해 조사','흑해 곡물 협정 체결','우크라이나의 헤르손 시 탈환','카호우카 댐 파괴와 홍수','흑해 곡물 협정 종료','우크라이나 전면 침공 3년','키이우·하르키우의 12월 공습 피해']},
+ {title:'이란 핵합의와 군사 충돌',titles:['이란 핵합의와 안보리 승인','미국의 이란 핵합의 탈퇴','이란의 이스라엘 직접 공격','이스라엘의 이란 보복 공격','이스라엘의 이란 공격과 나탄즈 피해','미국의 이란 핵시설 공습','미국·이스라엘의 이란 공동 공격','쿠웨이트 슈아이바항 드론 공격']},
+ {title:'AI가 바꾼 인터넷',titles:['테이 챗봇의 운영 중단','이루다 챗봇의 개인정보·차별 논란','ChatGPT 공개','AI 교황 패딩 이미지의 확산','펜타곤 폭발 가짜 이미지','제미나이 인물 이미지 생성 중단','한국 딥페이크 성범죄 공론화','지브리풍 AI 이미지 유행','이탈리안 브레인롯 밈']},
+ {title:'한국 인터넷방송과 신뢰',titles:['한국 유튜브 뒷광고 논란','가짜사나이의 흥행과 공개 중단','인터넷방송 시청자 수 조작 판결','BJ 코인 선투자·홍보 논란','트위치의 한국 사업 종료','쯔양 협박 사건 관련 유튜버 기소','쯔양 협박 사건 구제역 유죄 확정']},
+ {title:'공룡과 생명의 역사',titles:['캄브리아기의 동물 다양화','페름기 말 대멸종','초기 공룡의 등장','트라이아스기 말 대멸종','스테고사우루스의 시대','시조새의 시대','티라노사우루스의 시대','칙술루브 충돌과 비조류 공룡 멸종','호모 사피엔스의 등장']},
+ {title:'인터넷에서 함께 본 장면',titles:['릭롤링의 확산','냥캣의 확산','도지 밈의 확산','아이스버킷 챌린지','드레스 색 논쟁','마네킹 챌린지','아기상어의 글로벌 바이럴','무뎅의 인터넷 인기']},
  {title:'기록하는 기술',titles:['메소포타미아의 초기 문자 기록','상의 갑골문 기록','채륜의 제지법 보고','돈황 《금강경》 인쇄','직지 금속활자 인쇄','구텐베르크 성서 인쇄','웹 소프트웨어 공개']},
  {title:'법과 통치의 변화',titles:['함무라비 법전','로마의 12표법','유스티니아누스의 로마법 편찬','마그나 카르타 승인','명예혁명과 권리장전','세계인권선언']},
  {title:'중국의 통합과 재편',titles:['진의 중국 통일','한 왕조 성립','후한 멸망과 삼국시대','수의 중국 재통일','당나라 성립','송나라 건국','쿠빌라이의 원 국호 선포','명나라 건국']},
@@ -82,11 +100,11 @@ export const readingPaths = [
 
 export function timelineBounds(year, focused = false) {
   const era = focused ? eraFor(year) : null;
-  return era ? [era.start, era.end] : [MIN_YEAR, MAX_YEAR];
+  return era ? [era.start, era.end] : domainBounds(year);
 }
 export function parallelEvents(all, selected, limit = 3) {
   // 같은 무렵의 사건 중 서로 떨어진 장소를 먼저 골라 동시대 비교를 돕습니다.
-  const candidates = all.filter(e => e.id !== selected.id && e.start <= advanceYear(selected.end, 3) && e.end >= advanceYear(selected.start, -3))
+  const candidates = all.filter(e => !e.unmapped && !selected.unmapped && e.id !== selected.id && e.start <= advanceYear(selected.end, 3) && e.end >= advanceYear(selected.start, -3))
     .sort((a,b) => yearDistance(a.start, selected.start) - yearDistance(b.start, selected.start));
   const chosen = [], locations = [selected];
   for (const e of candidates) {
@@ -95,4 +113,59 @@ export function parallelEvents(all, selected, limit = 3) {
     if (chosen.length === limit) break;
   }
   return chosen;
+}
+
+// Work is bounded by events + screen buckets, never by the number of years.
+export function densityBuckets(events, start, end, size = 512) {
+ size = Math.max(1, Math.min(2048, Math.round(size)));
+ const changes = new Int32Array(size + 1), counts = new Int32Array(size);
+ const first = yearIndex(start), span = Math.max(1, yearIndex(end) - first);
+ const bin = year => Math.max(0, Math.min(size - 1, Math.floor((yearIndex(year)-first)/span*size)));
+ for (const e of events) {
+  if (e.end < start || e.start > end) continue;
+  changes[bin(e.start)]++; changes[bin(e.end)+1]--;
+ }
+ let n = 0;
+ for (let i=0;i<size;i++) {n += changes[i]; counts[i]=n;}
+ return counts;
+}
+
+// Fixed segments do not slide underneath the pointer while the year thumb moves.
+export function segmentedBounds(year, window = 5, scale = 'auto') {
+ if (scale === 'all') return domainBounds(year);
+ if (scale === 'era') {
+  // Modern teaching chapters are short; keep them on one shared overview.
+  if (year >= 1700) return [1700, MAX_YEAR];
+  return timelineBounds(year,true);
+ }
+ const [min,max] = domainBounds(year), first=yearIndex(min), last=yearIndex(max);
+ const steps = isDeepTime(year) ? [1000000,10000000,50000000,100000000] : [5,20,50,100,200,500,1000,5000];
+ const span = scale === 'auto' ? (steps.find(n=>n>=Math.max(200,window*2+1)) || steps.at(-1)) : Number(scale);
+ if (!Number.isFinite(span) || span < 2) return domainBounds(year);
+ const start = Math.floor(yearIndex(year)/span)*span;
+ return [indexYear(Math.max(first,start)),indexYear(Math.min(last,start+span-1))];
+}
+
+// Comparison is chronological, never an inferred causal relationship.
+export function comparisonScene(all, selected, limit = 3) {
+ if (!selected) return {peers: [], next: null};
+ const distance = (a,b) => {
+  const rad = Math.PI/180, lat = (b.lat-a.lat)*rad, lon = (b.lon-a.lon)*rad;
+  const h = Math.sin(lat/2)**2 + Math.cos(a.lat*rad)*Math.cos(b.lat*rad)*Math.sin(lon/2)**2;
+  return 12742*Math.asin(Math.sqrt(Math.min(1,h)));
+ };
+ const pool = all.filter(e => e.id !== selected.id && isDeepTime(e.start) === isDeepTime(selected.start));
+ const gap = e => Math.max(0,yearIndex(e.start)-yearIndex(selected.end),yearIndex(selected.start)-yearIndex(e.end));
+ const tolerance = isDeepTime(selected.start) ? 0 : 3;
+ const candidates = pool.filter(e => gap(e)<=tolerance && (selected.unmapped || (!e.unmapped && distance(e,selected)>=1000)))
+  .sort((a,b)=>gap(a)-gap(b) || yearDistance(a.start,selected.start)-yearDistance(b.start,selected.start) || String(a.id).localeCompare(String(b.id)));
+ const peers=[];
+ for(const e of candidates){
+  if(!selected.unmapped && peers.some(p=>distance(p.event,e)<1000))continue;
+  const start=Math.max(e.start,selected.start),end=Math.min(e.end,selected.end);
+  peers.push({event:e, overlap:start<=end, timing:start<=end ? `${intervalLabel(start,end)}에 겹침` : `${ageLabel(gap(e))} 간격`, sameTopic:e.category===selected.category});
+  if(peers.length>=limit)break;
+ }
+ const next=pool.filter(e=>e.start>selected.start).sort((a,b)=>a.start-b.start || String(a.id).localeCompare(String(b.id)))[0] || null;
+ return {peers,next};
 }

@@ -1,11 +1,12 @@
-import {events, categories, nearby, dateLabel} from './events.js';
-import {MIN_YEAR, MAX_YEAR, yearLabel, intervalLabel, yearIndex, indexYear, advanceYear, yearDistance, parseYearHash, eras, eraFor, readingPaths, timelineBounds, parallelEvents} from './learning.js';
+import {events, categories, nearby, dateLabel, topicCatalog, matchesCategory, matchesTopic} from './events.js';
+import {MIN_YEAR, MAX_YEAR, yearLabel, intervalLabel, yearIndex, indexYear, advanceYear, yearDistance, parseYearHash, eras, eraFor, readingPaths, domainBounds, isDeepTime, ageLabel, densityBuckets, segmentedBounds, comparisonScene} from './learning.js';
 import {JOURNAL_KEY, cleanJournal, updateJournal} from './journal.js';
 
 const $ = selector => document.querySelector(selector);
-const MIN = MIN_YEAR, MAX = MAX_YEAR, MAP_W = 1080, MAP_H = 480;
+let MIN = -12000, MAX = MAX_YEAR;
+const MAP_W = 1080, MAP_H = 480;
 const INK = '#0d0d0d', SOFT = '#b8b7b1';
-const state = {year: 1968, window: 15, category: 'all', selected: '19', playing: false, speed: 5, zoom: 1, x: 0, y: 0};
+const state = {year: 1968, window: 15, category: 'all', topic: 'all', selected: '19', playing: false, speed: 5, zoom: 1, x: 0, y: 0};
 
 // 개인 기록은 브라우저 로컬에만 저장합니다.
 let journal = [], journalStorageAvailable = true, journeyVisible = true, journalOpen = false;
@@ -16,6 +17,20 @@ try {
 // ---------- 공용 ----------
 // 픽셀 아이콘 (12×12). 한 칸이 화면 1px에 맞도록 그려서 경계가 고르게 보입니다.
 const sprites = {
+  sauropod: ['........###.', '........#.#.', '........##..', '........##..', '........##..', '.......###..', '...#######..', '..########..', '##########..', '...##..##...', '...##..##...', '..###..###..'],
+  horned: ['..........#.', '.........##.', '.......#.#..', '.......####.', '...#########', '..##########', '.##########.', '###########.', '#..#######..', '...##..##...', '...#...#....', '..##..##....'],
+  armored: ['............', '............', '....#.#.....', '...#####.#..', '..########..', '..#########.', '.###########', '############', '#..#######..', '...##..##...', '..###..###..', '............'],
+  sailback: ['............', '.....##.....', '....####....', '....####....', '...######...', '...######...', '..##########', '..#########.', '##########..', '....##.##...', '....#...#...', '...##..##...'],
+  raptor: ['........###.', '........#.##', '........####', '........##..', '.......###..', '.....######.', '....#####.#.', '#########...', '...#####....', '...##.##....', '...#...##...', '..##....##..'],
+  crested: ['.......##...', '......####..', '.......#####', '.......#.###', '.......###..', '......####..', '....######..', '##########..', '..#######...', '...##.##....', '...#...#....', '..##..##....'],
+  bird: ['#..........#', '##........##', '.##......##.', '..###..###..', '...######...', '....####....', '....######..', '.....###....', '.....##.....', '....##......', '...##.......', '............'],
+  robot: ['.....##.....', '.....##.....', '..########..', '.#........#.', '.#.##..##.#.', '.#.##..##.#.', '.#........#.', '.#.######.#.', '.#........#.', '..########..', '...##..##...', '..###..###..'],
+  question: ['...######...', '..##....##..', '..#......#..', '.........#..', '........##..', '......###...', '.....##.....', '.....##.....', '............', '.....##.....', '.....##.....', '............'],
+  archive: ['.##########.', '.#........#.', '.#.######.#.', '.#........#.', '.#.######.#.', '.#........#.', '.#.####...#.', '.#........#.', '.#.######.#.', '.#........#.', '.##########.', '............'],
+  broadcast: ['.#........#.', '..#......#..', '...#....#...', '.##########.', '#..........#', '#.########.#', '#.#..##..#.#', '#.#..##..#.#', '#.########.#', '#..........#', '.##########.', '..##....##..'],
+  meteor: ['.........###', '.......###.#', '.....###..#.', '....###..#..', '...###..#...', '..######....', '.########...', '##..#####...', '##..#####...', '#########...', '.#######....', '..#####.....'],
+  shell: ['....####....', '..########..', '.###....###.', '.##..##..##.', '###.####.###', '###.#..#.###', '###.#..#.###', '.##.####.##.', '.###....###.', '..########..', '....####....', '............'],
+ dinosaur: ['......#####.', '......#.#.##', '......######', '......###...', '#....####...', '##..######..', '.########.#.', '..#######...', '...#####....', '...##.##....', '...#...#....', '..##..##....'],
   swords: ['##........##', '###......###', '.###....###.', '..###..###..', '...######...', '....####....', '....####....', '...######...', '..###..###..', '.##......##.', '##........##', '#..........#'],
   gear: ['.....##.....', '..#.####.#..', '.##########.', '..###..###..', '.###....###.', '####....####', '####....####', '.###....###.', '..###..###..', '.##########.', '..#.####.#..', '.....##.....'],
   virus: ['#....##....#', '.#...##...#.', '..#.####.#..', '...######...', '..###..###..', '#####..#####', '#####..#####', '..###..###..', '...######...', '..#.####.#..', '.#...##...#.', '#....##....#'],
@@ -62,6 +77,7 @@ const iconRules = [
   ['crown', /건국|막부|입성|반환|수립|독립$/],
 ];
 const iconOf = e => {
+  if (e.visual) return e.visual;
   if (e.category === 'culture') return e.medium || 'art';
   const hit = iconRules.find(([, pattern]) => pattern.test(e.title))?.[0];
   // 감염병 사건은 '선언' 같은 단어보다 바이러스 아이콘을 우선합니다.
@@ -93,7 +109,7 @@ const glyphOf = e => pixel(iconOf(e));
 const project = (lon, lat) => [(lon + 180) / 360 * MAP_W, (85 - lat) / 145 * MAP_H];
 const activeIn = (e, year) => e.start <= year && e.end >= year;
 const byStart = (a, b) => a.start - b.start || a.end - b.end;
-const inCategory = e => state.category === 'all' || e.category === state.category;
+const inCategory = e => isDeepTime(e.start) === isDeepTime(state.year) && matchesCategory(e,state.category) && matchesTopic(e,state.topic);
 // 기존 기록의 당시 국가·지역 표기를 사용합니다. 현대 국가로 추정 변환하지 않습니다.
 const regionOf = e => e.place.split(' · ')[0];
 const shortPlace = e => e.place.split(' · ').at(-1).replace(/^대표 지점 /, '');
@@ -101,11 +117,11 @@ function relation(e) {
   if (activeIn(e, state.year)) return e.approximate ? '이 무렵 · 약년' : e.start === e.end ? '이 해' : '진행 중';
   return e.start > state.year ? `${yearDistance(e.start, state.year)}년 뒤` : `${yearDistance(state.year, e.end)}년 전`;
 }
-const filtered = () => nearby(state.year, state.window, state.category).sort(byStart);
+const filtered = () => nearby(state.year, state.window, state.category).filter(inCategory).sort(byStart);
 
 // ---------- 시대별 길잡이와 주제별 읽기 ----------
 const eventsByTitle = new Map(events.map(e => [e.title, e]));
-let focusedTimeline = false, timelineKey = '', tourIndex = 0, tourStep = 0;
+let timelineScale = 'auto', timelineKey = '', tourIndex = 0, tourStep = 0;
 function renderTour() {
   const path = readingPaths[tourIndex];
   const selectedIndex = path.titles.findIndex(title => eventsByTitle.get(title)?.id === state.selected);
@@ -131,20 +147,30 @@ function stepTour(offset) {
 }
 $('#tour-prev').onclick = () => stepTour(-1);
 $('#tour-next').onclick = () => stepTour(1);
-$('#timeline-focus').onclick = () => { focusedTimeline = !focusedTimeline; drawDensity(); };
+$('#timeline-focus').onclick = () => { timelineScale = timelineScale === 'era' ? 'auto' : 'era'; drawDensity(); };
+$('#timeline-scale').onchange = e => { timelineScale=e.target.value; drawDensity(); };
+$('#segment-prev').onclick = () => stepSegment(-1);
+$('#segment-next').onclick = () => stepSegment(1);
+function stepSegment(direction) {
+ stop(); const [start,end]=segmentedBounds(state.year,state.window,timelineScale);
+ setYear(direction < 0 ? Math.max(MIN,advanceYear(start,-1)) : Math.min(MAX,advanceYear(end,1)));
+}
 function renderTimelineScale() {
-  const [start,end] = timelineBounds(state.year,focusedTimeline);
+  const [start,end] = segmentedBounds(state.year,state.window,timelineScale);
   const first = yearIndex(start), last = yearIndex(end), key = `${first}:${last}`;
-  $('#timeline-focus').setAttribute('aria-pressed', String(focusedTimeline));
-  $('#timeline-focus').textContent = focusedTimeline ? '전체 역사로 돌아가기' : '현재 시대 확대';
-  $('#timeline-scope-label').textContent = `${focusedTimeline ? '시대 확대' : '전체 역사'} · ${intervalLabel(start,end)}`;
+  $('#timeline-focus').setAttribute('aria-pressed', String(timelineScale === 'era'));
+  $('#timeline-focus').textContent = timelineScale === 'era' ? '자동 구간' : '시대 조망';
+  $('#timeline-scope-label').textContent = intervalLabel(start,end);
+  $('#timeline-scale').value = timelineScale;
+  $('#segment-prev').disabled = start <= MIN;
+  $('#segment-next').disabled = end >= MAX;
   const range = $('#year'); range.min = first; range.max = last; range.value = yearIndex(state.year);
   if (timelineKey !== key) {
     timelineKey = key;
     const ticks = $('#timeline-ticks'); ticks.replaceChildren();
     const values = [first, ...[.25,.5,.75].map(t=>Math.round(first+(last-first)*t)), last];
     for (const value of [...new Set(values)]) {
-      const y = indexYear(value), tick = node('span', '', y < 0 ? `BC ${-y}` : `AD ${y}`);
+      const y = indexYear(value), tick = node('span', '', yearLabel(y));
       tick.style.left = `${(value-first)/(last-first)*100}%`; ticks.append(tick);
     }
   }
@@ -160,7 +186,7 @@ for (const era of eras) {
   b.onclick = () => {
     stop(); state.category = 'all'; state.window = era.window;
     $('#window').value = era.window;
-    state.year = era.focus; render();
+    state.year = era.focus; render(era.window);
   };
   $('#era-nav').append(b);
 }
@@ -262,7 +288,9 @@ function renderJourneyMap() {
   layer.setAttribute('viewBox', `0 0 ${vw} ${vh}`);
   const {w, h} = view(), counts = new Map();
   const points = journal.map(entry => {
-    const e = events.find(e => e.id === entry.id), [mx, my] = project(e.lon, e.lat);
+    const e = events.find(e => e.id === entry.id);
+    if (!e || e.unmapped) return null;
+    const [mx, my] = project(e.lon, e.lat);
     const x = (mx - state.x) / w * vw, y = (my - state.y) / h * vh;
     const key = `${Math.round(x / 20)},${Math.round(y / 20)}`;
     const n = counts.get(key) || 0; counts.set(key, n + 1);
@@ -270,8 +298,9 @@ function renderJourneyMap() {
     const angle = -Math.PI / 4 + (n % 8) * Math.PI / 4, radius = 25 + Math.floor(n / 8) * 24;
     return {x: x + Math.cos(angle) * radius, y: y + Math.sin(angle) * radius, originX: x, originY: y};
   });
-  if (points.length > 1) layer.append(svgNode('path', {class: 'journey-line', d: points.map((p, i) => `${i ? 'L' : 'M'}${p.x},${p.y}`).join(' ')}));
+  if (points.length > 1) layer.append(svgNode('path', {class: 'journey-line', d: points.map((p, i) => p ? `${i && points[i-1] ? 'L' : 'M'}${p.x},${p.y}` : '').join(' ')}));
   points.forEach((p, i) => {
+    if (!p) return;
     if (p.x < -14 || p.y < -14 || p.x > vw + 14 || p.y > vh + 14) return;
     layer.append(svgNode('line', {class: 'journey-line', x1: p.originX, y1: p.originY, x2: p.x, y2: p.y}));
     layer.append(svgNode('circle', {class: 'journey-point', cx: p.x, cy: p.y, r: 12}));
@@ -297,13 +326,90 @@ for (const key of ['all', ...Object.keys(categories)]) {
   const count = node('span', 'count', '0');
   chipCounts[key] = count;
   button.append(glyph(key === 'all' ? 'all' : categories[key].icon), document.createTextNode(key === 'all' ? '전체' : categories[key].name), count);
-  button.onclick = () => { state.category = key; render(); };
+  button.onclick = () => { stop(); state.category = key; state.topic='all'; if (key === 'nature' && !isDeepTime(state.year)) state.year = -67998050; if (key === 'viral' || key === 'war') {state.year = 2024; render(5);} else render(); };
   $('.filters').append(button);
 }
 for (const c of Object.values(categories)) {
   const item = node('span');
   item.append(glyph(c.icon), document.createTextNode(c.name));
   $('.legend').append(item);
+}
+
+// Facets use whole-collection counts; clicking an empty time window moves to its nearest record.
+function renderTopics() {
+  const bar = $('#topic-filters'), catalog = topicCatalog[state.category];
+  bar.replaceChildren(); bar.hidden = !catalog;
+  if (!catalog) return;
+  for (const [key,label] of Object.entries(catalog)) {
+    const candidates = events.filter(e => matchesCategory(e,state.category) && matchesTopic(e,key));
+    const b = node('button','',label);
+    b.append(node('small','',String(candidates.length)));
+    b.setAttribute('aria-pressed', String(state.topic === key));
+    b.onclick = () => {
+      stop(); state.topic = key;
+      if (!filtered().length && candidates.length) {
+        const closest = [...candidates].sort((a,b)=>yearDistance(a.start,state.year)-yearDistance(b.start,state.year))[0];
+        jumpTo(closest);
+      } else render();
+    };
+    bar.append(b);
+  }
+}
+let storyPage = 0, storySelection = '', storyListKey = '', storyCollapsed = false;
+function renderMapStory(list, selected) {
+  const pane = $('#map-story'); pane.replaceChildren();
+  const natural = isDeepTime(state.year);
+  const records = natural ? list.filter(e=>e.category==='nature') : list.filter(e=>e.unmapped);
+  pane.hidden = !records.length;
+  if (!records.length) return;
+  const head = node('div','story-head');
+  head.append(node('strong','',natural ? '생명의 도감' : '온라인 공간'),node('small','',natural ? '현재 지형 · 화석 기록' : '지리 위치 아님'));
+  const toggle=node('button','',storyCollapsed ? '펼치기' : '접기');
+  toggle.setAttribute('aria-expanded',String(!storyCollapsed));
+  toggle.onclick=()=>{storyCollapsed=!storyCollapsed;renderMapStory(list,selected);};
+  head.append(toggle);pane.append(head);
+  if (storyCollapsed) return;
+  if (natural) {
+    const focus = records.find(e=>e.id===selected?.id) || records[0];
+    const card = node('div','fossil-card'), art=node('div','fossil-art');
+    art.append(glyphOf(focus));
+    const caption=node('div','fossil-caption');
+    caption.append(node('small','mono',focus.taxon || 'LIFE ON EARTH'),node('strong','',focus.title.replace('의 시대','')),node('small','',dateLabel(focus)));
+    if (focus.diet) caption.append(node('span','',focus.diet));
+    if (focus.bodyLength) {
+      caption.append(node('span','',`추정 길이 약 ${focus.bodyLength} m`));
+      const ruler=node('span','fossil-ruler'), measure=node('i');
+      measure.style.width=`${Math.min(100,focus.bodyLength/35*100)}%`;ruler.append(measure);caption.append(ruler);
+    }
+    card.append(art,caption);pane.append(card);
+    const nav=node('div','story-nav'), i=records.indexOf(focus);
+    const prev=node('button','','←'), next=node('button','','→');
+    prev.setAttribute('aria-label','앞선 자연사 기록');next.setAttribute('aria-label','다음 자연사 기록');
+    prev.disabled=i===0;next.disabled=i===records.length-1;
+    prev.onclick=()=>choose(records[i-1].id);next.onclick=()=>choose(records[i+1].id);
+    nav.append(prev,node('span','',`${i+1} / ${records.length} · 형태를 단순화한 그림`),next);pane.append(nav);
+    return;
+  }
+  const key=records.map(e=>e.id).join(','), selectedIndex=records.findIndex(e=>e.id===selected?.id);
+  if (key !== storyListKey) {storyListKey=key;storyPage=0;}
+  if (storySelection !== selected?.id) {storySelection=selected?.id;if(selectedIndex>=0)storyPage=Math.floor(selectedIndex/6);}
+  const pages=Math.ceil(records.length/6); storyPage=Math.min(storyPage,pages-1);
+  const board=node('div','signal-board'), hub=node('div','signal-hub');hub.append(glyph('computer'));board.append(hub);
+  const positions=[[17,24],[50,16],[83,24],[17,76],[50,84],[83,76]];
+  const wires=svgNode('svg',{class:'signal-wires',viewBox:'0 0 100 100',preserveAspectRatio:'none','aria-hidden':'true'});
+  records.slice(storyPage*6,storyPage*6+6).forEach((e,i)=>{
+    const [x,y]=positions[i];wires.append(svgNode('line',{x1:50,y1:50,x2:x,y2:y}));
+    const b=node('button','signal-node');b.style.left=`${x}%`;b.style.top=`${y}%`;
+    b.setAttribute('aria-pressed',String(e.id===selected?.id));b.title=`${dateLabel(e)} · ${e.title}${e.evidence ? ' · '+e.evidence : ''}`;
+    const label=node('span','signal-label');label.append(node('small','',dateLabel(e)),node('strong','',e.title));
+    b.append(glyphOf(e),label);b.onclick=()=>choose(e.id);board.append(b);
+  });
+  board.append(wires);pane.append(board);
+  const nav=node('div','story-nav'),prev=node('button','','←'),next=node('button','','→');
+  prev.setAttribute('aria-label','이전 온라인 사건 묶음');next.setAttribute('aria-label','다음 온라인 사건 묶음');
+  prev.disabled=storyPage===0;next.disabled=storyPage===pages-1;
+  prev.onclick=()=>{storyPage--;renderMapStory(list,selected);};next.onclick=()=>{storyPage++;renderMapStory(list,selected);};
+  nav.append(prev,node('span','',`${storyPage+1} / ${pages} · ${records.length}개 · 연결선은 탐색용`),next);pane.append(nav);
 }
 
 // ---------- 지도 (SVG 벡터: 확대해도 깨지지 않음) ----------
@@ -327,7 +433,7 @@ function svgNode(tag, attrs) {
 
 async function loadLand() {
   try {
-    const response = await fetch('/land.json');
+    const response = await fetch('./land.json');
     if (!response.ok) throw new Error('map');
     const geo = await response.json();
     let stroke = '', fill = '';
@@ -391,7 +497,7 @@ function drawMap(list) {
 }
 function heatFor(level) {
   if (level.key === heatKey) return level.heat;
-  const points = currentList.map(e => [...project(e.lon, e.lat), activeIn(e, state.year) ? 1 : .55]);
+  const points = currentList.filter(e => !e.unmapped).map(e => [...project(e.lon, e.lat), activeIn(e, state.year) ? 1 : .55]);
   const sigma2 = 2 * 42 * 42;
   for (let i = 0; i < level.xs.length; i++) {
     let heat = 0;
@@ -556,13 +662,14 @@ $('#zoom-in').onclick = () => zoomAt(state.zoom * 1.6, viewport.clientWidth / 2,
 $('#zoom-out').onclick = () => zoomAt(state.zoom / 1.6, viewport.clientWidth / 2, viewport.clientHeight / 2);
 $('#zoom-reset').onclick = () => { state.zoom = 1; state.x = state.y = 0; transform(); };
 viewport.addEventListener('wheel', e => {
+  if (fishing.active || e.target.closest('#map-story')) return;
   e.preventDefault();
   const box = viewport.getBoundingClientRect();
   zoomAt(state.zoom * Math.exp(-e.deltaY * .0022), e.clientX - box.left, e.clientY - box.top);
 }, {passive: false});
 let drag;
 viewport.addEventListener('pointerdown', e => {
-  if (e.target.closest('button')) return;
+  if (fishing.active || e.target.closest('button, #map-story')) return;
   drag = {x: e.clientX, y: e.clientY, panX: state.x, panY: state.y};
   viewport.setPointerCapture(e.pointerId);
   viewport.classList.add('dragging');
@@ -581,12 +688,21 @@ viewport.addEventListener('pointercancel', endDrag);
 // ---------- 마커: 겹치면 묶음, 확대하면 풀려서 라벨이 붙습니다 ----------
 const CLUSTER_PX = 18;
 const textWidth = text => [...text].reduce((sum, ch) => sum + (/[ㄱ-힝]/.test(ch) ? 10.5 : 6.4), 0) + 12;
+const sceneCache=new Map();
+function sceneFor(selected){
+ if(!selected)return {peers:[],next:null};
+ if(!sceneCache.has(selected.id))sceneCache.set(selected.id,comparisonScene(events,selected));
+ return sceneCache.get(selected.id);
+}
 function renderMarkers(list) {
+  const selectedEvent=events.find(e=>e.id===state.selected);
+  const comparisonIds=new Set(sceneFor(selectedEvent).peers.map(p=>p.event.id));
+  list=[...list,...events.filter(e=>comparisonIds.has(e.id) && !list.some(item=>item.id===e.id))];
   const layer = $('#markers');
   const vw = viewport.clientWidth, vh = viewport.clientHeight;
   const fragment = document.createDocumentFragment();
   const {w, h} = view();
-  const placed = list
+  const placed = list.filter(e => !e.unmapped)
     .map(e => {
       const [x, y] = project(e.lon, e.lat);
       return {e, pos: [Math.round((x - state.x) / w * vw), Math.round((y - state.y) / h * vh)]};
@@ -598,8 +714,8 @@ function renderMarkers(list) {
   const clusters = [];
   for (const item of placed) {
     // 선택한 사건은 묶지 않고 항상 따로 보여줍니다.
-    const hit = item.e.id !== state.selected && clusters.find(c => !c.fixed && Math.hypot(c.x - item.pos[0], c.y - item.pos[1]) < CLUSTER_PX);
-    if (hit) hit.items.push(item); else clusters.push({x: item.pos[0], y: item.pos[1], items: [item], fixed: item.e.id === state.selected});
+    const hit = item.e.id !== state.selected && !comparisonIds.has(item.e.id) && clusters.find(c => !c.fixed && Math.hypot(c.x - item.pos[0], c.y - item.pos[1]) < CLUSTER_PX);
+    if (hit) hit.items.push(item); else clusters.push({x: item.pos[0], y: item.pos[1], items: [item], fixed: item.e.id === state.selected || comparisonIds.has(item.e.id)});
   }
   const atMax = state.zoom >= MAX_ZOOM - .01;
   const labels = [];
@@ -636,6 +752,7 @@ function renderMarkers(list) {
     const {e} = cluster.items[0];
     const [x, y] = [cluster.x, cluster.y];
     const marker = node('button', 'marker');
+    marker.classList.toggle('comparison-marker', comparisonIds.has(e.id));
     marker.classList.toggle('recorded', journal.some(item => item.id === e.id));
     if (e.id === state.selected) {
       const crosshair = node('span', 'selection-crosshair');
@@ -649,7 +766,7 @@ function renderMarkers(list) {
     marker.setAttribute('aria-label', `${e.title} · ${dateLabel(e)} · ${e.place}`);
     marker.setAttribute('aria-pressed', String(e.id === state.selected));
     marker.append(glyphOf(e));
-    marker.onclick = () => choose(e.id);
+    marker.onclick = () => comparisonIds.has(e.id) ? openLearningEvent(e) : choose(e.id);
     marker.onpointerenter = () => showTip(x, y, e);
     marker.onpointerleave = () => { tooltip.hidden = true; };
     fragment.append(marker);
@@ -692,13 +809,13 @@ function renderMarkers(list) {
     label.style.width = `${width}px`;
     label.style.left = `${box.left}px`;
     label.style.top = `${(box.top + box.bottom) / 2}px`;
-    label.onclick = () => choose(e.id);
+    label.onclick = () => comparisonIds.has(e.id) ? openLearningEvent(e) : choose(e.id);
     fragment.append(label);
   }
   layer.replaceChildren(fragment);
   renderJourneyMap();
   const inView = placed.length;
-  $('#map-caption').textContent = `${yearLabel(state.year)} ${state.window ? `±${state.window}` : ''} / ${list.length}건${state.zoom > 1 ? ` · 화면 안 ${inView}건` : ''}`;
+  $('#map-caption').textContent = `${yearLabel(state.year)} ${state.window ? `±${ageLabel(state.window)}` : ''} / ${list.length}건${state.zoom > 1 ? ` · 화면 안 ${inView}건` : ''}`;
 }
 function showTip(x, y, e) {
   tooltip.replaceChildren(node('span', '', `${dateLabel(e)} / ${categories[e.category].name}`), node('b', '', e.title), node('small', '', e.place));
@@ -744,25 +861,15 @@ function renderDetail(selected, list) {
   const locality = selected.place.split(' · ').slice(1).join(' · ');
   if (locality) place.append(node('span', 'place-locality', locality));
   body.append(node('div', 'event-date', dateLabel(selected)), node('h2', '', selected.title), place, node('div', 'relation mono', relation(selected)), node('p', 'summary', selected.summary));
+  const facts = node('div','event-facts');
+  if (selected.evidence) facts.append(node('span','evidence-badge',selected.evidence));
+  if (selected.locationKind) facts.append(node('span','',selected.locationKind));
+  if (selected.asOf) facts.append(node('span','',`${selected.asOf} 확인`));
+  if (facts.children.length) body.append(facts);
   if (selected.note) body.append(node('p', 'note', selected.note));
-  detail.append(head, body, noteForm(selected));
+  detail.append(head, body);
   const context = learningContext(selected);
   if (context) detail.append(context);
-
-  const others = parallelEvents(events, selected);
-  if (others.length) {
-    const box = node('div', 'same-time');
-    box.append(node('h3', '', '같은 무렵, 다른 곳에서'));
-    for (const e of others) {
-      const b = node('button');
-      const description = node('span', 'parallel-description');
-      description.append(node('strong', '', e.title), node('span', 'parallel-place', e.place), node('span', 'parallel-summary', e.summary));
-      b.append(glyphOf(e), description, node('small', '', dateLabel(e)));
-      b.onclick = () => { state.category = 'all'; jumpTo(e); };
-      box.append(b);
-    }
-    detail.append(box);
-  }
 
   const foot = node('div', 'detail-foot mono');
   const source = node('a', '', `${selected.source} ↗`);
@@ -774,8 +881,49 @@ function renderDetail(selected, list) {
   next.disabled = index === -1 || index >= list.length - 1;
   prev.onclick = () => choose(list[index - 1].id);
   next.onclick = () => choose(list[index + 1].id);
-  foot.append(source, prev, next);
+  foot.append(source);
+  for (const ref of selected.extraSources || []) {
+    const link=node('a','',`${ref.source} ↗`);link.href=ref.url;link.target='_blank';link.rel='noopener noreferrer';foot.append(link);
+  }
+  foot.append(prev,next);
   detail.append(foot);
+}
+
+// A shared comparison stage keeps the same-time view outside the detail column.
+function renderComparison(selected) {
+ const stage=$('#comparison');stage.replaceChildren();
+ if(!selected){stage.append(node('p','comparison-empty','사건을 선택하면 같은 시기의 다른 기록을 함께 볼 수 있습니다.'));return;}
+ const {peers,next}=sceneFor(selected);
+ const head=node('div','comparison-head');
+ const title=node('div');title.append(node('span','eyebrow mono',dateLabel(selected)),node('h2','',selected.unmapped?'같은 시기, 다른 기록':'그때, 다른 곳에서는'));
+ const nextButton=node('button','scene-next',next?'다음 시점 →':'마지막 시점');
+ nextButton.disabled=!next;
+ if(next){nextButton.title=`${dateLabel(next)} · ${next.title}`;nextButton.onclick=()=>openLearningEvent(next);}
+ const navigation=node('div','comparison-navigation');
+ const overview=node('button','scene-overview','지도에서 함께 보기');
+ overview.disabled=!peers.some(p=>!p.event.unmapped);
+ overview.onclick=()=>{state.zoom=1;state.x=state.y=0;transform();};
+ navigation.append(overview,nextButton);head.append(title,navigation);stage.append(head);
+ const cards=node('div','comparison-cards');
+ const primary=node('article','comparison-card comparison-primary');
+ primary.append(node('span','comparison-tag','지금 보는 사건'),node('h3','',selected.title),node('p','comparison-place',selected.place),node('p','',selected.summary));
+ cards.append(primary);
+ for(const peer of peers){
+  const e=peer.event,card=node('article','comparison-card');
+  card.append(node('span','comparison-tag',peer.timing),node('h3','',e.title),node('p','comparison-place',`${dateLabel(e)} · ${e.place}`),node('p','',e.summary));
+  const comparison=node('p','comparison-difference',peer.sameTopic ? `공통 주제 · ${categories[e.category].name}. 지역에 따라 전개와 결과가 어떻게 달랐을까요?` : `${categories[selected.category].name}의 사건과 같은 무렵, 이곳에서는 ${categories[e.category].name}의 변화가 기록되었습니다.`);
+  card.append(comparison);
+  const actions=node('div','comparison-actions'),open=node('button','','이 사건 살펴보기 ↗'),source=node('a','','출처 ↗');
+  open.onclick=()=>openLearningEvent(e);source.href=e.url;source.target='_blank';source.rel='noopener noreferrer';
+  actions.append(open,source);card.append(actions);cards.append(card);
+ }
+ if(!peers.length)cards.append(node('p','comparison-empty','현재 수록 자료에는 비교할 만한 동시대 기록이 없습니다. 다음 시점으로 이어서 탐색해보세요.'));
+ stage.append(cards);
+ const foot=node('div','comparison-footer');
+ foot.append(node('small','','연대와 주제로 비교한 기록입니다. 사건 사이의 인과관계를 뜻하지 않습니다.'));
+ const reflect=node('details','comparison-reflection');
+ reflect.append(node('summary','',journal.some(item=>item.id===selected.id)?'✓ 나의 비교 메모':'비교하며 배운 점 남기기'),noteForm(selected));
+ foot.append(reflect);stage.append(foot);
 }
 
 // ---------- 타임라인: 해마다 진행 중인 사건 수를 바코드처럼 ----------
@@ -791,25 +939,17 @@ function drawDensity() {
   const c = density.getContext('2d');
   c.setTransform(dpr, 0, 0, dpr, 0, 0);
   c.clearRect(0, 0, w, h);
-  if (!densityCounts.has(state.category)) {
-  const first = yearIndex(MIN), size = yearIndex(MAX) - first + 1;
-  const changes = new Int32Array(size + 1);
-  for (const e of events.filter(inCategory)) {
-    const start = yearIndex(Math.max(MIN, e.start)) - first;
-    const end = yearIndex(Math.min(MAX, e.end)) - first;
-    if (start <= end) { changes[start]++; changes[end + 1]--; }
+  const key = `${state.category}:${state.topic}:${firstIndex}:${lastIndex}`;
+  if (!densityCounts.has(key)) {
+    if (densityCounts.size > 32) densityCounts.clear();
+    densityCounts.set(key, densityBuckets(events.filter(inCategory), indexYear(firstIndex), indexYear(lastIndex)));
   }
-  const counts = new Int32Array(size);
-  let running = 0;
-  for (let i = 0; i < size; i++) { running += changes[i]; counts[i] = running; }
-  densityCounts.set(state.category, counts);
-  }
-  const counts = densityCounts.get(state.category).subarray(firstIndex - yearIndex(MIN), lastIndex - yearIndex(MIN) + 1);
+  const counts = densityCounts.get(key);
   const peak = Math.max(1, ...counts);
   const bw = w / counts.length;
   counts.forEach((n, i) => {
     if (!n) return;
-    const year = indexYear(firstIndex + i);
+    const year = indexYear(Math.round(firstIndex + i / counts.length * (lastIndex-firstIndex)));
     const inside = year >= advanceYear(state.year, -state.window) && year <= advanceYear(state.year, state.window);
     c.fillStyle = inside ? INK : SOFT;
     const bh = Math.max(2, n / peak * (h - 2));
@@ -823,14 +963,14 @@ function drawDensity() {
 }
 const yearAt = clientX => {
   const box = track.getBoundingClientRect();
-  const [start,end] = timelineBounds(state.year,focusedTimeline);
+  const [start,end] = segmentedBounds(state.year,state.window,timelineScale);
   return indexYear(Math.round(yearIndex(start) + Math.max(0, Math.min(1, (clientX - box.left) / box.width)) * (yearIndex(end) - yearIndex(start))));
 };
 track.addEventListener('pointermove', e => {
   const year = yearAt(e.clientX);
   const count = events.filter(ev => inCategory(ev) && activeIn(ev, year)).length;
   trackTip.textContent = `${yearLabel(year)} / ${count}건`;
-  const [start,end] = timelineBounds(state.year,focusedTimeline);
+  const [start,end] = segmentedBounds(state.year,state.window,timelineScale);
   trackTip.style.left = `${(yearIndex(year) - yearIndex(start)) / (yearIndex(end) - yearIndex(start)) * 100}%`;
   trackTip.hidden = false;
 
@@ -844,7 +984,28 @@ track.addEventListener('pointerdown', e => {
 });
 
 // ---------- 렌더 ----------
-function render() {
+let renderedDomain;
+function render(windowOverride) {
+  if (!topicCatalog[state.category]?.[state.topic]) state.topic = 'all';
+  const deep = isDeepTime(state.year);
+  [MIN, MAX] = domainBounds(state.year);
+  if (renderedDomain !== deep) {
+    renderedDomain = deep;
+    state.window = deep ? 5000000 : 15;
+    const choices = deep ? [0,100000,1000000,5000000,20000000] : [0,5,15,50,100,250,2500];
+    $('#window').replaceChildren(...choices.map(n => {const o = node('option', '', n ? `±${ageLabel(n)}` : '해당 연도'); o.value = n; return o;}));
+    timelineScale = 'auto';
+    const scales = deep ? [1000000,10000000,50000000,100000000] : [5,20,50,100,200,500,1000,5000];
+    $('#timeline-scale').replaceChildren(...[['auto','자동'],...scales.map(n=>[String(n),ageLabel(n)]),['era','시대 조망'],['all','전체']].map(([value,label])=>{const o=node('option','',label);o.value=value;return o;}));
+
+    for (const o of $('#speed').children) o.textContent = `${o.value}${deep ? '장면' : '년'}/초`;
+  }
+  if (windowOverride !== undefined) state.window = windowOverride;
+  $('#window').value = state.window;
+  $('#year-number').min = MIN_YEAR;
+  $('#natural-mode').setAttribute('aria-pressed', String(deep));
+  $('#human-mode').setAttribute('aria-pressed', String(!deep));
+  document.querySelectorAll('[data-era]').forEach(b => {b.hidden = isDeepTime(eras.find(e => e.id === b.dataset.era).start) !== deep;});
   const list = filtered();
   if (!list.some(e => e.id === state.selected)) {
     const distance = e => Math.abs(e.start - state.year) + (activeIn(e, state.year) ? 0 : 1000);
@@ -859,16 +1020,16 @@ function render() {
   $('#year-stat').textContent = `진행 중 ${String(active.length).padStart(2, '0')} / 범위 ${String(list.length).padStart(2, '0')}`;
   $('#year').value = yearIndex(state.year);
   $('#year-number').value = state.year;
-  $('#year').setAttribute('aria-valuetext', `${yearLabel(state.year)}년`);
+  $('#year').setAttribute('aria-valuetext', yearLabel(state.year));
   const from = Math.max(MIN, advanceYear(state.year, -state.window)), to = Math.min(MAX, advanceYear(state.year, state.window));
   $('#range-label').textContent = `${state.window ? intervalLabel(from, to) : yearLabel(state.year)} / ${list.length}건`;
   $('#footer-count').textContent = `선별한 ${events.length}개 사건`;
-  $('#info-coverage').textContent = `${intervalLabel(MIN,MAX)}년의 사건 ${events.length}개를 ${Object.keys(categories).length}가지 주제로 선별한 학습용 초안입니다. 문화에는 음악·영화·문학·미술·공연과 국제 행사가 포함됩니다. 시대·지역별 수록 밀도는 고르지 않으며, 2026년의 모든 사건을 망라하지 않습니다. 각 사건의 출처에서 더 자세한 기록을 확인하세요.`;
-  $('#meta-count').textContent = `BC ${-MIN} — ${MAX} / ${events.length} EVENTS`;
+  $('#info-coverage').textContent = `${intervalLabel(MIN_YEAR,MAX_YEAR)}의 사건 ${events.length}개를 ${Object.keys(categories).length}가지 주제로 선별한 학습용 초안입니다. 문화에는 음악·영화·문학·미술·공연과 국제 행사가 포함됩니다. 시대·지역별 수록 밀도는 고르지 않으며, 2026년의 모든 사건을 망라하지 않습니다. 각 사건의 출처에서 더 자세한 기록을 확인하세요.`;
+  $('#meta-count').textContent = `${deep ? "자연·선사" : "문명·세계사"} / ${events.length} EVENTS`;
 
-  const windowAll = nearby(state.year, state.window, 'all');
+  const windowAll = nearby(state.year, state.window, 'all').filter(e => isDeepTime(e.start) === deep);
   for (const [key, count] of Object.entries(chipCounts)) {
-    count.textContent = String(key === 'all' ? windowAll.length : windowAll.filter(e => e.category === key).length).padStart(2, '0');
+    count.textContent = String(key === 'all' ? windowAll.length : windowAll.filter(e => matchesCategory(e,key)).length).padStart(2, '0');
   }
   document.querySelectorAll('.filters button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.category === state.category)));
 
@@ -887,6 +1048,9 @@ function render() {
   drawMap(list);
   renderMarkers(list);
   renderDetail(selected, list);
+  renderComparison(selected);
+  renderTopics();
+  renderMapStory(list, selected);
   renderJournal();
   drawDensity();
 
@@ -912,11 +1076,15 @@ function render() {
 function choose(id) {
   stop();
   state.selected = id;
+  focusEvent(events.find(e => e.id === id));
   render();
 }
 function jumpTo(e) {
   stop();
-  state.year = Math.max(MIN, Math.min(MAX, e.start));
+  if (!matchesCategory(e,state.category)) state.category='all';
+  if (!matchesTopic(e,state.topic)) state.topic='all';
+  state.year = e.start;
+  focusEvent(e);
   state.selected = e.id;
   render();
 }
@@ -929,7 +1097,7 @@ function setYear(value) {
   const number = Number(value);
   if (!Number.isFinite(number)) { render(); return; }
   const rounded = Math.round(number);
-  const year = Math.max(MIN, Math.min(MAX, rounded === 0 ? (state.year < 0 ? 1 : -1) : rounded));
+  const year = Math.max(MIN_YEAR, Math.min(MAX_YEAR, rounded === 0 ? (state.year < 0 ? 1 : -1) : rounded));
   if (year === state.year) return;
   state.year = year;
   render();
@@ -948,7 +1116,7 @@ function scheduleYear() {
   clearTimeout(playTimer);
   playTimer = setTimeout(() => {
     if (!state.playing) return;
-    setYear(advanceYear(state.year, 1));
+    setYear(isDeepTime(state.year) ? (eventYears().find(y => y > state.year) ?? MAX) : advanceYear(state.year, 1));
     if (state.year === MAX) stop();
     else scheduleYear();
   }, 1000 / state.speed);
@@ -989,7 +1157,7 @@ function openSearch() { stop(); palette.showModal(); searchInput.value = ''; run
 function runSearch() {
   const q = searchInput.value.trim().toLowerCase();
   hits = q
-    ? events.filter(e => `${e.title} ${e.place} ${e.summary} ${e.start} ${dateLabel(e)} ${categories[e.category].name}`.toLowerCase().includes(q))
+    ? events.filter(e => `${e.title} ${e.place} ${e.summary} ${e.start} ${dateLabel(e)} ${categories[e.category].name} ${e.taxon || ''} ${(e.topics || []).join(' ')}`.toLowerCase().includes(q))
       .sort((a, b) => Number(!a.title.toLowerCase().includes(q)) - Number(!b.title.toLowerCase().includes(q)) || byStart(a, b))
     : [...events].sort(byStart);
   hits = hits.slice(0, 40);
@@ -1025,6 +1193,7 @@ palette.addEventListener('click', e => { if (e.target === palette) palette.close
 
 // ---------- 키보드 ----------
 window.addEventListener('keydown', e => {
+  if (fishing.active) {if(e.key==='Escape')closeFishing();return;}
   if (e.target.closest('input, select, textarea, dialog')) return;
   if ((e.key === 'k' && (e.metaKey || e.ctrlKey)) || e.key === '/') { e.preventDefault(); openSearch(); return; }
   if (e.metaKey || e.ctrlKey || e.altKey) return;
@@ -1040,10 +1209,130 @@ window.addEventListener('keydown', e => {
 let resizeTimer;
 window.addEventListener('resize', () => {
   clearTimeout(resizeTimer);
-  resizeTimer = setTimeout(() => { transform(); drawDensity(); }, 120);
+  resizeTimer = setTimeout(() => { transform(); drawDensity(); if(fishing.active)renderFishing(); }, 120);
 });
 
 // 배경 앰비언트는 CSS 원근 격자(#ambient .plane)로만 그립니다.
+
+// Only the map camera moves on explicit selection; page scroll stays untouched.
+function focusEvent(e) {
+  if (!e || e.unmapped) return;
+  state.zoom = Math.max(2, state.zoom);
+  const [x,y] = project(e.lon,e.lat), {w,h} = view();
+  state.x = x-w/2; state.y = y-h/2;
+  transform();
+}
+$('#natural-mode').onclick = () => {stop(); state.category='all'; state.topic='all'; state.year=-67998050; render();};
+$('#human-mode').onclick = () => {stop(); state.category='all'; state.topic='all'; state.year=1968; render();};
+// ---------- 시간 낚시: five catches, no timer or wrong answers ----------
+const FISHING_KEY='dongshidae-fishing-v1';
+const fishingEras=[{start:1860,end:1879},{start:1910,end:1929},{start:1950,end:1969},{start:1980,end:1999},{start:2000,end:2026},{start:1750,end:1799},{start:1400,end:1499}];
+const fishing={active:false,round:0,deck:[],caught:[],seen:[],albums:[],sound:true,audio:null,saved:true};
+try {
+ const saved=JSON.parse(localStorage.getItem(FISHING_KEY)||'null');
+ if(saved){fishing.seen=[...new Set((Array.isArray(saved.seen)?saved.seen:[]).filter(id=>events.some(e=>e.id===id)))];
+ fishing.albums=(Array.isArray(saved.albums)?saved.albums:[]).filter(a=>Array.isArray(a.ids)&&a.ids.length===5&&a.ids.every(id=>events.some(e=>e.id===id))).slice(-12);
+ fishing.round=Number.isSafeInteger(saved.round)&&saved.round>=0?saved.round:fishing.albums.length;}
+}catch{fishing.saved=false;}
+function fishingDeck(era,seen,random=Math.random){
+ const pool=events.filter(e=>!e.unmapped && e.start>=era.start && e.start<=era.end);
+ // Shuffle unseen records first, then favour a geographically different next catch.
+ const shuffled=pool.map(e=>({e,r:random()})).sort((a,b)=>Number(seen.includes(a.e.id))-Number(seen.includes(b.e.id)) || a.r-b.r).map(x=>x.e);
+ const picked=[];
+ while(shuffled.length&&picked.length<5){
+  let i=shuffled.findIndex(e=>!seen.includes(e.id)&&picked.every(p=>Math.hypot(e.lon-p.lon,e.lat-p.lat)>18));
+  if(i<0)i=0;picked.push(shuffled.splice(i,1)[0]);
+ }
+ return picked;
+}
+function fishingSound(step){
+ if(!fishing.sound)return;
+ try{
+ const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return;
+ fishing.audio ||= new Audio();const ctx=fishing.audio;ctx.resume().catch(()=>{});
+ const osc=ctx.createOscillator(),gain=ctx.createGain(),now=ctx.currentTime;
+ osc.type='sine';osc.frequency.value=[392,440,523.25,587.33,783.99][step%5];
+ gain.gain.setValueAtTime(0,now);gain.gain.linearRampToValueAtTime(.065,now+.012);gain.gain.exponentialRampToValueAtTime(.001,now+.28);
+ osc.connect(gain);gain.connect(ctx.destination);osc.start(now);osc.stop(now+.3);
+ }catch{}
+}
+function persistFishing(){
+ try{localStorage.setItem(FISHING_KEY,JSON.stringify({seen:fishing.seen,albums:fishing.albums,round:fishing.round}));fishing.saved=true;}catch{fishing.saved=false;}
+}
+function startFishing(){
+ stop();if(!fishing.active)fishing.camera={zoom:state.zoom,x:state.x,y:state.y};
+ fishing.active=true;$('.page').classList.add('fishing-mode');
+ state.zoom=1;state.x=state.y=0;transform();
+ if(!fishing.deck.length)newFishingRound();else renderFishing();
+}
+function closeFishing(){
+ fishing.active=false;if(fishing.camera)Object.assign(state,fishing.camera);
+ $('.page').classList.remove('fishing-mode');
+ for(const id of ['#fishing-toolbar','#fishing-water','#fishing-reveal','#fishing-album'])$(id).hidden=true;
+ fishing.audio?.suspend().catch(()=>{});render();transform();
+}
+function newFishingRound(){
+ const era=fishingEras[fishing.round%fishingEras.length];
+ fishing.deck=fishingDeck(era,fishing.seen);fishing.caught=[];
+ $('#fishing-reveal').replaceChildren();$('#fishing-reveal').hidden=true;
+ renderFishing();
+}
+function catchMoment(id){
+ if(!fishing.active || fishing.caught.includes(id) || !fishing.deck.some(e=>e.id===id) || fishing.caught.length>=5)return;
+ const e=events.find(e=>e.id===id),fresh=!fishing.seen.includes(id);
+ fishing.caught.push(id);if(fresh)fishing.seen.push(id);
+ fishingSound(fishing.caught.length-1);
+ if(fishing.caught.length===5){fishing.albums.push({ids:[...fishing.caught],era:fishing.round%fishingEras.length});fishing.albums=fishing.albums.slice(-12);fishing.round++;}
+ persistFishing();renderFishing();
+ const reveal=$('#fishing-reveal');reveal.replaceChildren();reveal.hidden=false;
+ const art=node('div','catch-art');art.append(glyphOf(e));
+ for(let i=0;i<8;i++){const dot=node('i','catch-spark');dot.style.setProperty('--angle',`${i*45}deg`);art.append(dot);}
+ reveal.append(art,node('span','catch-status',fresh?'새로운 장면':'다시 만난 장면'),node('strong','',e.title),node('small','',`${dateLabel(e)} · ${e.place}`));
+}
+function renderFishing(){
+ if(!fishing.active)return;
+ const complete=fishing.caught.length===5,era=fishingEras[(complete?fishing.round-1:fishing.round)%fishingEras.length];
+ const toolbar=$('#fishing-toolbar');toolbar.hidden=false;toolbar.replaceChildren();
+ const heading=node('div','fishing-heading');heading.append(node('small','mono','TIME FISHING'),node('h2','',`${era.start}–${era.end}`),node('span','',complete?'세계의 한 장면 완성!':'반짝이는 빛을 톡, 잡아보세요.'));
+ const actions=node('div','fishing-actions'),sound=node('button','',fishing.sound?'소리 켜짐':'소리 꺼짐'),leave=node('button','','탐색으로 돌아가기');
+ sound.setAttribute('aria-pressed',String(fishing.sound));sound.onclick=()=>{fishing.sound=!fishing.sound;renderFishing();};leave.onclick=closeFishing;
+ actions.append(node('span','mono',`${fishing.caught.length} / 5 · 수집 ${fishing.seen.length}`),sound,leave);toolbar.append(heading,actions);
+ const water=$('#fishing-water');water.hidden=false;water.replaceChildren();
+ const available=fishing.deck.filter(e=>!fishing.caught.includes(e.id)).slice(0,viewport.clientWidth<600?1:3),placed=[];
+ for(const e of available){
+  const [x,y]=project(e.lon,e.lat),left=x/MAP_W*100,top=y/MAP_H*100;
+  placed.push({left,top});
+  const light=node('button','time-light');light.style.left=`${left}%`;light.style.top=`${top}%`;light.style.setProperty('--delay',`${placed.length*-.6}s`);
+  light.setAttribute('aria-label',`빛 잡기 · ${e.place}`);light.append(node('span','','✦'));light.onclick=()=>catchMoment(e.id);water.append(light);
+ }
+ const album=$('#fishing-album');album.hidden=false;album.replaceChildren();
+ const strip=node('div','fishing-strip');
+ for(let i=0;i<5;i++){
+  const e=events.find(e=>e.id===fishing.caught[i]),slot=node('div',e?'fishing-slot filled':'fishing-slot');
+  if(e){slot.append(glyphOf(e),node('small','',dateLabel(e)),node('strong','',e.title),node('span','',e.place));
+   const inspect=node('button','','살펴보기 ↗');inspect.onclick=()=>{closeFishing();openLearningEvent(e);};slot.append(inspect);
+  }else slot.append(node('span','slot-number mono',String(i+1).padStart(2,'0')),node('small','','아직 만나지 않은 장면'));
+  strip.append(slot);
+ }
+ album.append(strip);
+ const bottom=node('div','fishing-bottom');
+ bottom.append(node('small','',fishing.saved?'수집한 장면은 이 브라우저에 저장됩니다.':'저장 공간에 접근하지 못했습니다. 이번 화면에서만 수집됩니다.'));
+ if(complete){const next=node('button','fishing-next','다른 시대로 한 번 더 →');next.onclick=newFishingRound;bottom.append(next);}
+ album.append(bottom);
+ if(fishing.albums.length){
+  const shelf=node('details','fishing-shelf');shelf.open=complete;shelf.append(node('summary','',`완성한 세계 · ${fishing.albums.length}장`));
+  const gallery=node('div','fishing-gallery');
+  for(const item of [...fishing.albums].reverse()){
+   const card=node('article','fishing-postcard'),records=item.ids.map(id=>events.find(e=>e.id===id));
+   card.append(node('strong','',`${Math.min(...records.map(e=>e.start))}–${Math.max(...records.map(e=>e.start))}`));
+   const scene=node('div','postcard-scene');
+   records.forEach((e,i)=>{const piece=node('button','postcard-piece');piece.style.setProperty('--i',i);piece.append(glyphOf(e));piece.title=`${e.title} · ${dateLabel(e)}`;piece.setAttribute('aria-label',piece.title);piece.onclick=()=>{closeFishing();openLearningEvent(e);};scene.append(piece);});
+   card.append(scene,node('small','',records.map(e=>e.title).join(' · ')));gallery.append(card);
+  }
+  shelf.append(gallery);album.append(shelf);
+ }
+}
+$('#fishing-start').onclick=startFishing;
 
 // ---------- 시작 (#연도-사건 복원) ----------
 const restored = parseYearHash(location.hash);

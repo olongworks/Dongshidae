@@ -2,6 +2,8 @@ import {advanceYear, intervalLabel} from './learning.js';
 const who='https://www.who.int/europe/news-room/fact-sheets/item/evaluation-of-the-response-to-pandemic-%28h1n1%29-2009-in-the-european-region';
 const revolutions='https://www.americanhistory.si.edu/explore/exhibitions/american-democracy/online/great-leap/great-debates/revolutionary-world';
 export const categories={
+ nature:{name:'자연·공룡',long:'자연과 생명의 역사',color:'#71877c',icon:'dinosaur'},
+ viral:{name:'밈·이슈',long:'인터넷 문화와 사회적 이슈',color:'#7b82a0',icon:'computer'},
  war:{name:'전쟁',long:'전쟁의 역사',color:'#ff5a5f',icon:'swords'},
  tech:{name:'기술·과학',long:'기술의 역사',color:'#3ec5ff',icon:'gear'},
  pandemic:{name:'팬데믹',long:'팬데믹 역사',color:'#9be15d',icon:'virus'},
@@ -822,7 +824,2439 @@ const coreRows=[
 [1987,1987,"society","몬트리올 의정서 채택","캐나다 · 몬트리올",-73.57,45.5,"오존층을 파괴하는 물질을 규제하기 위한 국제 협약이 채택되었습니다.","위치는 관련 대표 지점입니다. 국가·지역 표기는 위치 식별을 위한 현재 지명이며 당시 국경이나 영토를 뜻하지 않습니다.","Wikipedia","https://en.wikipedia.org/wiki/Montreal_Protocol","",false]
 ];
 export const events=[...rows,...moreRows,...expandedRows,...coreRows].map(([start,end,category,title,place,lon,lat,summary,note,source,url,medium,approximate=false],i)=>({id:String(i),start,end,category,title,place,lon,lat,summary,note,source,url,medium,approximate}));
-export function nearby(year,window,category='all'){
- return events.filter(e=>(category==='all'||e.category===category)&&e.start<=advanceYear(year,window)&&e.end>=advanceYear(year,-window));
+events.push(...[
+ {
+  "id": "800",
+  "start": -540998050,
+  "end": -484998050,
+  "category": "nature",
+  "title": "캄브리아기의 동물 다양화",
+  "place": "지구 전역",
+  "lon": null,
+  "lat": null,
+  "summary": "바다에서 여러 동물 계통이 다양해지며 화석 기록에 뚜렷하게 나타납니다.",
+  "note": "근사 연대입니다. 지도는 현재 지형과 대표 화석 발견지이며 당시의 대륙 배치나 생물의 전체 분포가 아닙니다. 오래된 연대의 환산 기준은 1950년입니다.",
+  "source": "Smithsonian",
+  "url": "https://naturalhistory.si.edu/education/teaching-resources/life-science/early-life-earth-animal-origins",
+  "approximate": true,
+  "unmapped": true
+ },
+ {
+  "id": "801",
+  "start": -251998050,
+  "end": -251998050,
+  "category": "nature",
+  "title": "페름기 말 대멸종",
+  "place": "지구 전역",
+  "lon": null,
+  "lat": null,
+  "summary": "지구 역사상 가장 큰 규모의 대멸종으로 해양과 육상 생태계가 크게 바뀌었습니다.",
+  "note": "근사 연대입니다. 지도는 현재 지형과 대표 화석 발견지이며 당시의 대륙 배치나 생물의 전체 분포가 아닙니다. 오래된 연대의 환산 기준은 1950년입니다.",
+  "source": "Sam Noble Museum",
+  "url": "https://samnoblemuseum.ou.edu/understanding-extinction/mass-extinctions/end-permian-extinction/",
+  "approximate": true,
+  "unmapped": true
+ },
+ {
+  "id": "802",
+  "start": -229998050,
+  "end": -229998050,
+  "category": "nature",
+  "title": "초기 공룡의 등장",
+  "place": "아르헨티나 · 이스치구알라스토",
+  "lon": -67.9,
+  "lat": -30.1,
+  "summary": "트라이아스기 후기에 초기 공룡들이 살았습니다. 남아메리카에는 이 시기의 중요한 화석 산지가 남아 있습니다.",
+  "note": "근사 연대입니다. 지도는 현재 지형과 대표 화석 발견지이며 당시의 대륙 배치나 생물의 전체 분포가 아닙니다. 오래된 연대의 환산 기준은 1950년입니다.",
+  "source": "AMNH",
+  "url": "https://www.amnh.org/explore/videos/dinosaurs-and-fossils/150-million-years-of-dinosaur-evolution",
+  "approximate": true,
+  "unmapped": false
+ },
+ {
+  "id": "803",
+  "start": -200998050,
+  "end": -200998050,
+  "category": "nature",
+  "title": "트라이아스기 말 대멸종",
+  "place": "지구 전역",
+  "lon": null,
+  "lat": null,
+  "summary": "대멸종을 거치며 생태계가 바뀌고 이후 공룡이 더욱 다양해졌습니다.",
+  "note": "근사 연대입니다. 지도는 현재 지형과 대표 화석 발견지이며 당시의 대륙 배치나 생물의 전체 분포가 아닙니다. 오래된 연대의 환산 기준은 1950년입니다.",
+  "source": "Natural History Museum",
+  "url": "https://www.nhm.ac.uk/discover/the-triassic-period-the-rise-of-the-dinosaurs.html",
+  "approximate": true,
+  "unmapped": true
+ },
+ {
+  "id": "804",
+  "start": -151998050,
+  "end": -144998050,
+  "category": "nature",
+  "title": "스테고사우루스의 시대",
+  "place": "미국 · 모리슨층",
+  "lon": -105.2,
+  "lat": 39.7,
+  "summary": "등의 골판과 꼬리 가시로 알려진 초식 공룡이 쥐라기 후기에 살았습니다.",
+  "note": "근사 연대입니다. 지도는 현재 지형과 대표 화석 발견지이며 당시의 대륙 배치나 생물의 전체 분포가 아닙니다. 오래된 연대의 환산 기준은 1950년입니다.",
+  "source": "Natural History Museum",
+  "url": "https://www.nhm.ac.uk/discover/dino-directory/stegosaurus.html",
+  "approximate": true,
+  "unmapped": false
+ },
+ {
+  "id": "805",
+  "start": -148998050,
+  "end": -144998050,
+  "category": "nature",
+  "title": "시조새의 시대",
+  "place": "독일 · 졸른호펜",
+  "lon": 10.99,
+  "lat": 48.89,
+  "summary": "깃털과 공룡의 골격 특징을 함께 지닌 시조새의 화석은 새의 진화를 보여줍니다.",
+  "note": "근사 연대입니다. 지도는 현재 지형과 대표 화석 발견지이며 당시의 대륙 배치나 생물의 전체 분포가 아닙니다. 오래된 연대의 환산 기준은 1950년입니다.",
+  "source": "Natural History Museum",
+  "url": "https://www.nhm.ac.uk/discover/dino-directory/archaeopteryx.html",
+  "approximate": true,
+  "unmapped": false
+ },
+ {
+  "id": "806",
+  "start": -67998050,
+  "end": -65998050,
+  "category": "nature",
+  "title": "티라노사우루스의 시대",
+  "place": "미국 · 몬태나",
+  "lon": -106.5,
+  "lat": 47.5,
+  "summary": "백악기 후기 북아메리카에 살았던 대형 육식 공룡입니다.",
+  "note": "근사 연대입니다. 지도는 현재 지형과 대표 화석 발견지이며 당시의 대륙 배치나 생물의 전체 분포가 아닙니다. 오래된 연대의 환산 기준은 1950년입니다.",
+  "source": "Natural History Museum",
+  "url": "https://www.nhm.ac.uk/discover/dino-directory/tyrannosaurus.html",
+  "approximate": true,
+  "unmapped": false
+ },
+ {
+  "id": "807",
+  "start": -65998050,
+  "end": -65998050,
+  "category": "nature",
+  "title": "칙술루브 충돌과 비조류 공룡 멸종",
+  "place": "멕시코 · 유카탄",
+  "lon": -89.5,
+  "lat": 21.4,
+  "summary": "소행성 충돌과 그 여파가 대멸종에 큰 역할을 했습니다. 새 계통의 공룡은 살아남았습니다.",
+  "note": "근사 연대입니다. 지도는 현재 지형과 대표 화석 발견지이며 당시의 대륙 배치나 생물의 전체 분포가 아닙니다. 오래된 연대의 환산 기준은 1950년입니다.",
+  "source": "Natural History Museum",
+  "url": "https://www.nhm.ac.uk/discover/how-an-asteroid-caused-extinction-of-dinosaurs.html",
+  "approximate": true,
+  "unmapped": false
+ },
+ {
+  "id": "808",
+  "start": -2598050,
+  "end": -2598050,
+  "category": "nature",
+  "title": "올도완 석기 전통",
+  "place": "탄자니아 · 올두바이",
+  "lon": 35.35,
+  "lat": -2.99,
+  "summary": "돌을 깨뜨려 날을 만드는 초기 석기 전통입니다. 지도는 이름의 유래가 된 대표 유적이며 최초 제작 장소를 뜻하지 않습니다.",
+  "note": "근사 연대입니다. 지도는 현재 지형과 대표 화석 발견지이며 당시의 대륙 배치나 생물의 전체 분포가 아닙니다. 오래된 연대의 환산 기준은 1950년입니다.",
+  "source": "Smithsonian",
+  "url": "https://humanorigins.si.edu/evidence/behavior/stone-tools/early-stone-age-tools",
+  "approximate": true,
+  "unmapped": false
+ },
+ {
+  "id": "809",
+  "start": -298050,
+  "end": -298050,
+  "category": "nature",
+  "title": "호모 사피엔스의 등장",
+  "place": "아프리카",
+  "lon": null,
+  "lat": null,
+  "summary": "현생 인류의 기원은 아프리카의 약 30만 년 전 화석 기록까지 거슬러 올라갑니다.",
+  "note": "근사 연대입니다. 지도는 현재 지형과 대표 화석 발견지이며 당시의 대륙 배치나 생물의 전체 분포가 아닙니다. 오래된 연대의 환산 기준은 1950년입니다.",
+  "source": "Smithsonian",
+  "url": "https://humanorigins.si.edu/evidence/human-fossils/species/homo-sapiens",
+  "approximate": true,
+  "unmapped": true
+ },
+ {
+  "id": "810",
+  "start": -34050,
+  "end": -34050,
+  "category": "nature",
+  "title": "쇼베 동굴의 그림",
+  "place": "프랑스 · 아르데슈",
+  "lon": 4.42,
+  "lat": 44.39,
+  "summary": "동굴 벽에 동물과 상징을 그린 구석기 예술의 흔적이 남아 있습니다.",
+  "note": "근사 연대입니다. 지도는 현재 지형과 대표 화석 발견지이며 당시의 대륙 배치나 생물의 전체 분포가 아닙니다. 오래된 연대의 환산 기준은 1950년입니다.",
+  "source": "UNESCO",
+  "url": "https://whc.unesco.org/en/list/1426/",
+  "approximate": true,
+  "unmapped": false
+ },
+ {
+  "id": "811",
+  "start": -9600,
+  "end": -8200,
+  "category": "society",
+  "title": "괴베클리 테페의 기념 건축",
+  "place": "튀르키예 · 샨르우르파",
+  "lon": 38.92,
+  "lat": 37.22,
+  "summary": "신석기 초기 사람들이 거대한 석주와 의례 공간을 만들었습니다.",
+  "note": "연대는 근삿값이며 유적의 대표 건설 시기를 표시합니다.",
+  "source": "UNESCO",
+  "url": "https://whc.unesco.org/en/list/1572/",
+  "approximate": true,
+  "unmapped": false
+ },
+ {
+  "id": "812",
+  "start": -7400,
+  "end": -6200,
+  "category": "society",
+  "title": "차탈회위크의 정착 사회",
+  "place": "튀르키예 · 코니아",
+  "lon": 32.83,
+  "lat": 37.67,
+  "summary": "밀집된 주거와 벽화가 남은 신석기 정착지는 초기 공동체 생활을 보여줍니다.",
+  "note": "동쪽 구릉의 대표 거주 기간이며 정확한 시작과 끝은 근삿값입니다.",
+  "source": "UNESCO",
+  "url": "https://whc.unesco.org/en/list/1405/",
+  "approximate": true,
+  "unmapped": false
+ },
+ {
+  "id": "813",
+  "start": 2007,
+  "end": 2007,
+  "category": "viral",
+  "title": "릭롤링의 확산",
+  "place": "온라인 · 전 세계",
+  "lon": null,
+  "lat": null,
+  "summary": "링크를 누르면 릭 애스틀리의 뮤직비디오가 나오는 장난이 인터넷 밈으로 퍼졌습니다. 1987년 원곡 발표와 구분한 확산 연도입니다.",
+  "note": "온라인 확산을 기준으로 선별한 대표 연도입니다. 단일 발생 장소나 최초 게시자를 단정하지 않습니다.",
+  "source": "Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Rickrolling",
+  "approximate": false,
+  "unmapped": true
+ },
+ {
+  "id": "814",
+  "start": 2011,
+  "end": 2011,
+  "category": "viral",
+  "title": "냥캣의 확산",
+  "place": "온라인 · 전 세계",
+  "lon": null,
+  "lat": null,
+  "summary": "고양이와 무지개, 반복 음악을 결합한 짧은 영상이 재가공되며 퍼졌습니다.",
+  "note": "온라인 확산을 기준으로 선별한 대표 연도입니다. 단일 발생 장소나 최초 게시자를 단정하지 않습니다.",
+  "source": "Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Nyan_Cat",
+  "approximate": false,
+  "unmapped": true
+ },
+ {
+  "id": "815",
+  "start": 2013,
+  "end": 2013,
+  "category": "viral",
+  "title": "도지 밈의 확산",
+  "place": "온라인 · 전 세계",
+  "lon": null,
+  "lat": null,
+  "summary": "시바견 사진에 독특한 영어 문구를 붙이는 형식이 확산했습니다. 원본 사진은 2010년 촬영됐습니다.",
+  "note": "온라인 확산을 기준으로 선별한 대표 연도입니다. 단일 발생 장소나 최초 게시자를 단정하지 않습니다.",
+  "source": "Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Doge_(meme)",
+  "approximate": false,
+  "unmapped": true
+ },
+ {
+  "id": "816",
+  "start": 2013,
+  "end": 2013,
+  "category": "viral",
+  "title": "할렘 셰이크 챌린지",
+  "place": "온라인 · 전 세계",
+  "lon": null,
+  "lat": null,
+  "summary": "한 사람이 춤추다가 음악 전환과 함께 여러 사람이 등장하는 영상 형식이 유행했습니다.",
+  "note": "온라인 확산을 기준으로 선별한 대표 연도입니다. 단일 발생 장소나 최초 게시자를 단정하지 않습니다.",
+  "source": "Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Harlem_Shake_(meme)",
+  "approximate": false,
+  "unmapped": true
+ },
+ {
+  "id": "817",
+  "start": 2014,
+  "end": 2014,
+  "category": "viral",
+  "title": "아이스버킷 챌린지",
+  "place": "온라인 · 전 세계",
+  "lon": null,
+  "lat": null,
+  "summary": "얼음물을 뒤집어쓰고 다음 참여자를 지목하는 영상이 ALS 인식과 기부 확산에 기여했습니다.",
+  "note": "온라인 확산을 기준으로 선별한 대표 연도입니다. 단일 발생 장소나 최초 게시자를 단정하지 않습니다.",
+  "source": "ALS Association",
+  "url": "https://www.als.org/ibc-how-it-started",
+  "approximate": false,
+  "unmapped": true
+ },
+ {
+  "id": "818",
+  "start": 2015,
+  "end": 2015,
+  "category": "viral",
+  "title": "드레스 색 논쟁",
+  "place": "온라인 · 전 세계",
+  "lon": null,
+  "lat": null,
+  "summary": "같은 드레스 사진을 흰색·금색 또는 파란색·검은색으로 보는 차이가 전 세계적인 논쟁이 됐습니다.",
+  "note": "온라인 확산을 기준으로 선별한 대표 연도입니다. 단일 발생 장소나 최초 게시자를 단정하지 않습니다.",
+  "source": "Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/The_dress",
+  "approximate": false,
+  "unmapped": true
+ },
+ {
+  "id": "819",
+  "start": 2016,
+  "end": 2016,
+  "category": "viral",
+  "title": "마네킹 챌린지",
+  "place": "온라인 · 전 세계",
+  "lon": null,
+  "lat": null,
+  "summary": "사람들이 움직임을 멈춘 장면을 카메라가 돌아다니며 촬영하는 영상이 유행했습니다.",
+  "note": "온라인 확산을 기준으로 선별한 대표 연도입니다. 단일 발생 장소나 최초 게시자를 단정하지 않습니다.",
+  "source": "Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Mannequin_Challenge",
+  "approximate": false,
+  "unmapped": true
+ },
+ {
+  "id": "820",
+  "start": 2018,
+  "end": 2018,
+  "category": "viral",
+  "title": "아기상어의 글로벌 바이럴",
+  "place": "온라인 · 전 세계",
+  "lon": null,
+  "lat": null,
+  "summary": "2016년에 공개된 핑크퐁 영상이 재생과 따라 하기 문화로 성장해 2018년 첫 10억 조회를 넘겼습니다.",
+  "note": "온라인 확산을 기준으로 선별한 대표 연도입니다. 단일 발생 장소나 최초 게시자를 단정하지 않습니다.",
+  "source": "YouTube",
+  "url": "https://blog.youtube/culture-and-trends/baby-shark/",
+  "approximate": false,
+  "unmapped": true
+ },
+ {
+  "id": "821",
+  "start": 2024,
+  "end": 2024,
+  "category": "viral",
+  "title": "무뎅의 인터넷 인기",
+  "place": "온라인 · 전 세계",
+  "lon": null,
+  "lat": null,
+  "summary": "태국 동물원의 새끼 피그미하마 무뎅의 사진과 영상이 밈으로 확산했습니다.",
+  "note": "온라인 확산을 기준으로 선별한 대표 연도입니다. 단일 발생 장소나 최초 게시자를 단정하지 않습니다.",
+  "source": "AP",
+  "url": "https://apnews.com/article/f5abe7636b562870377fac8bb73ae448",
+  "approximate": false,
+  "unmapped": true
+ }
+]);
+
+// Curated expansion: source-backed memes, public issues, fossils and recent conflicts.
+events.push(...[
+ {
+  "id": "822",
+  "start": -73998050,
+  "end": -69998050,
+  "category": "nature",
+  "title": "벨로키랍토르의 시대",
+  "summary": "작은 몸과 뒷발의 큰 발톱을 지녔으며 깃털이 있었던 것으로 알려져 있습니다.",
+  "url": "https://www.nhm.ac.uk/discover/dino-directory/velociraptor.html",
+  "source": "Natural History Museum",
+  "topics": [
+   "dinosaurs"
+  ],
+  "place": "몽골 · 화석 발견 국가",
+  "lon": 103.8,
+  "lat": 46.8,
+  "unmapped": false,
+  "evidence": "화석 기록",
+  "note": "연대·몸길이는 박물관 도감의 근삿값입니다. 점은 발견 국가를 대표하며 정확한 발굴지·기원지·전체 서식 범위가 아닙니다. 현재 지형을 사용합니다.",
+  "approximate": true,
+  "taxon": "Velociraptor",
+  "bodyLength": 1.8,
+  "diet": "육식",
+  "visual": "raptor",
+  "locationKind": "화석 발견 국가의 대표 위치"
+ },
+ {
+  "id": "823",
+  "start": -67998050,
+  "end": -65998050,
+  "category": "nature",
+  "title": "트리케라톱스의 시대",
+  "summary": "세 개의 뿔과 넓은 목 프릴이 특징인 각룡류입니다.",
+  "url": "https://www.nhm.ac.uk/discover/dino-directory/triceratops.html",
+  "source": "Natural History Museum",
+  "topics": [
+   "dinosaurs"
+  ],
+  "place": "미국 · 화석 발견 국가",
+  "lon": -104,
+  "lat": 45,
+  "unmapped": false,
+  "evidence": "화석 기록",
+  "note": "연대·몸길이는 박물관 도감의 근삿값입니다. 점은 발견 국가를 대표하며 정확한 발굴지·기원지·전체 서식 범위가 아닙니다. 현재 지형을 사용합니다.",
+  "approximate": true,
+  "taxon": "Triceratops",
+  "bodyLength": 9,
+  "diet": "초식",
+  "visual": "horned",
+  "locationKind": "화석 발견 국가의 대표 위치"
+ },
+ {
+  "id": "824",
+  "start": -151998050,
+  "end": -144998050,
+  "category": "nature",
+  "title": "디플로도쿠스의 시대",
+  "summary": "긴 목과 꼬리를 지닌 용각류로 식물을 먹었습니다.",
+  "url": "https://www.nhm.ac.uk/discover/dino-directory/diplodocus.html",
+  "source": "Natural History Museum",
+  "topics": [
+   "dinosaurs"
+  ],
+  "place": "미국 · 화석 발견 국가",
+  "lon": -108,
+  "lat": 40,
+  "unmapped": false,
+  "evidence": "화석 기록",
+  "note": "연대·몸길이는 박물관 도감의 근삿값입니다. 점은 발견 국가를 대표하며 정확한 발굴지·기원지·전체 서식 범위가 아닙니다. 현재 지형을 사용합니다.",
+  "approximate": true,
+  "taxon": "Diplodocus",
+  "bodyLength": 26,
+  "diet": "초식",
+  "visual": "sauropod",
+  "locationKind": "화석 발견 국가의 대표 위치"
+ },
+ {
+  "id": "825",
+  "start": -151998050,
+  "end": -144998050,
+  "category": "nature",
+  "title": "브라키오사우루스의 시대",
+  "summary": "앞다리가 길고 몸의 앞부분이 높았던 대형 용각류입니다.",
+  "url": "https://www.nhm.ac.uk/discover/dino-directory/brachiosaurus.html",
+  "source": "Natural History Museum",
+  "topics": [
+   "dinosaurs"
+  ],
+  "place": "미국 · 화석 발견 국가",
+  "lon": -109,
+  "lat": 39,
+  "unmapped": false,
+  "evidence": "화석 기록",
+  "note": "연대·몸길이는 박물관 도감의 근삿값입니다. 점은 발견 국가를 대표하며 정확한 발굴지·기원지·전체 서식 범위가 아닙니다. 현재 지형을 사용합니다.",
+  "approximate": true,
+  "taxon": "Brachiosaurus",
+  "bodyLength": 22,
+  "diet": "초식",
+  "visual": "sauropod",
+  "locationKind": "화석 발견 국가의 대표 위치"
+ },
+ {
+  "id": "826",
+  "start": -151998050,
+  "end": -144998050,
+  "category": "nature",
+  "title": "알로사우루스의 시대",
+  "summary": "쥐라기 후기의 대형 포식자로 눈 위의 돌출부와 세 손가락이 특징입니다.",
+  "url": "https://www.nhm.ac.uk/discover/dino-directory/allosaurus.html",
+  "source": "Natural History Museum",
+  "topics": [
+   "dinosaurs"
+  ],
+  "place": "미국 · 화석 발견 국가",
+  "lon": -111,
+  "lat": 40,
+  "unmapped": false,
+  "evidence": "화석 기록",
+  "note": "연대·몸길이는 박물관 도감의 근삿값입니다. 점은 발견 국가를 대표하며 정확한 발굴지·기원지·전체 서식 범위가 아닙니다. 현재 지형을 사용합니다.",
+  "approximate": true,
+  "taxon": "Allosaurus",
+  "bodyLength": 9.7,
+  "diet": "육식",
+  "visual": "dinosaur",
+  "locationKind": "화석 발견 국가의 대표 위치"
+ },
+ {
+  "id": "827",
+  "start": -67998050,
+  "end": -65998050,
+  "category": "nature",
+  "title": "안킬로사우루스의 시대",
+  "summary": "몸을 덮는 골질 갑옷과 곤봉 모양의 꼬리를 지녔습니다.",
+  "url": "https://www.nhm.ac.uk/discover/dino-directory/ankylosaurus.html",
+  "source": "Natural History Museum",
+  "topics": [
+   "dinosaurs"
+  ],
+  "place": "미국 · 화석 발견 국가",
+  "lon": -106,
+  "lat": 47,
+  "unmapped": false,
+  "evidence": "화석 기록",
+  "note": "연대·몸길이는 박물관 도감의 근삿값입니다. 점은 발견 국가를 대표하며 정확한 발굴지·기원지·전체 서식 범위가 아닙니다. 현재 지형을 사용합니다.",
+  "approximate": true,
+  "taxon": "Ankylosaurus",
+  "bodyLength": 8,
+  "diet": "초식",
+  "visual": "armored",
+  "locationKind": "화석 발견 국가의 대표 위치"
+ },
+ {
+  "id": "828",
+  "start": -98998050,
+  "end": -93998050,
+  "category": "nature",
+  "title": "스피노사우루스의 시대",
+  "summary": "긴 주둥이와 높은 등 돌기가 특징입니다. 물과 관련된 생활 방식은 계속 연구되고 있습니다.",
+  "url": "https://www.nhm.ac.uk/discover/dino-directory/spinosaurus.html",
+  "source": "Natural History Museum",
+  "topics": [
+   "dinosaurs"
+  ],
+  "place": "이집트 · 화석 발견 국가",
+  "lon": 28.8,
+  "lat": 28.3,
+  "unmapped": false,
+  "evidence": "화석 기록",
+  "note": "연대·몸길이는 박물관 도감의 근삿값입니다. 점은 발견 국가를 대표하며 정확한 발굴지·기원지·전체 서식 범위가 아닙니다. 현재 지형을 사용합니다.",
+  "approximate": true,
+  "taxon": "Spinosaurus",
+  "bodyLength": 14,
+  "diet": "육식",
+  "visual": "sailback",
+  "locationKind": "화석 발견 국가의 대표 위치"
+ },
+ {
+  "id": "829",
+  "start": -139998050,
+  "end": -109998050,
+  "category": "nature",
+  "title": "이구아노돈의 시대",
+  "summary": "큰 엄지 가시를 지녔으며 두 발 또는 네 발로 이동했던 초식 공룡입니다.",
+  "url": "https://www.nhm.ac.uk/discover/dino-directory/iguanodon.html",
+  "source": "Natural History Museum",
+  "topics": [
+   "dinosaurs"
+  ],
+  "place": "벨기에 · 화석 발견 국가",
+  "lon": 4.4,
+  "lat": 50.5,
+  "unmapped": false,
+  "evidence": "화석 기록",
+  "note": "연대·몸길이는 박물관 도감의 근삿값입니다. 점은 발견 국가를 대표하며 정확한 발굴지·기원지·전체 서식 범위가 아닙니다. 현재 지형을 사용합니다.",
+  "approximate": true,
+  "taxon": "Iguanodon",
+  "bodyLength": 10,
+  "diet": "초식",
+  "visual": "raptor",
+  "locationKind": "화석 발견 국가의 대표 위치"
+ },
+ {
+  "id": "830",
+  "start": -76998050,
+  "end": -72998050,
+  "category": "nature",
+  "title": "파라사우롤로푸스의 시대",
+  "summary": "뒤쪽으로 길게 뻗은 머리 볏을 가진 오리주둥이 공룡입니다.",
+  "url": "https://www.nhm.ac.uk/discover/dino-directory/parasaurolophus.html",
+  "source": "Natural History Museum",
+  "topics": [
+   "dinosaurs"
+  ],
+  "place": "캐나다 · 화석 발견 국가",
+  "lon": -112,
+  "lat": 50,
+  "unmapped": false,
+  "evidence": "화석 기록",
+  "note": "연대·몸길이는 박물관 도감의 근삿값입니다. 점은 발견 국가를 대표하며 정확한 발굴지·기원지·전체 서식 범위가 아닙니다. 현재 지형을 사용합니다.",
+  "approximate": true,
+  "taxon": "Parasaurolophus",
+  "bodyLength": 9,
+  "diet": "초식",
+  "visual": "crested",
+  "locationKind": "화석 발견 국가의 대표 위치"
+ },
+ {
+  "id": "831",
+  "start": -68998050,
+  "end": -65998050,
+  "category": "nature",
+  "title": "파키케팔로사우루스의 시대",
+  "summary": "두꺼운 돔 모양 두개골을 지녔습니다. 머리의 실제 용도는 여러 가설이 있습니다.",
+  "url": "https://www.nhm.ac.uk/discover/dino-directory/pachycephalosaurus.html",
+  "source": "Natural History Museum",
+  "topics": [
+   "dinosaurs"
+  ],
+  "place": "미국 · 화석 발견 국가",
+  "lon": -105,
+  "lat": 46,
+  "unmapped": false,
+  "evidence": "화석 기록",
+  "note": "연대·몸길이는 박물관 도감의 근삿값입니다. 점은 발견 국가를 대표하며 정확한 발굴지·기원지·전체 서식 범위가 아닙니다. 현재 지형을 사용합니다.",
+  "approximate": true,
+  "taxon": "Pachycephalosaurus",
+  "bodyLength": 3,
+  "diet": "초식",
+  "visual": "raptor",
+  "locationKind": "화석 발견 국가의 대표 위치"
+ },
+ {
+  "id": "832",
+  "start": -69998050,
+  "end": -69998050,
+  "category": "nature",
+  "title": "갈리미무스의 시대",
+  "summary": "긴 다리와 목을 가진 타조 같은 모습의 공룡입니다.",
+  "url": "https://www.nhm.ac.uk/discover/dino-directory/gallimimus.html",
+  "source": "Natural History Museum",
+  "topics": [
+   "dinosaurs"
+  ],
+  "place": "몽골 · 화석 발견 국가",
+  "lon": 103.8,
+  "lat": 46.8,
+  "unmapped": false,
+  "evidence": "화석 기록",
+  "note": "연대·몸길이는 박물관 도감의 근삿값입니다. 점은 발견 국가를 대표하며 정확한 발굴지·기원지·전체 서식 범위가 아닙니다. 현재 지형을 사용합니다.",
+  "approximate": true,
+  "taxon": "Gallimimus",
+  "bodyLength": 6,
+  "diet": "잡식",
+  "visual": "raptor",
+  "locationKind": "화석 발견 국가의 대표 위치"
+ },
+ {
+  "id": "833",
+  "start": -73998050,
+  "end": -69998050,
+  "category": "nature",
+  "title": "프로토케라톱스의 시대",
+  "summary": "큰 프릴과 부리를 지닌 비교적 작은 각룡류입니다.",
+  "url": "https://www.nhm.ac.uk/discover/dino-directory/protoceratops.html",
+  "source": "Natural History Museum",
+  "topics": [
+   "dinosaurs"
+  ],
+  "place": "몽골 · 화석 발견 국가",
+  "lon": 103.8,
+  "lat": 46.8,
+  "unmapped": false,
+  "evidence": "화석 기록",
+  "note": "연대·몸길이는 박물관 도감의 근삿값입니다. 점은 발견 국가를 대표하며 정확한 발굴지·기원지·전체 서식 범위가 아닙니다. 현재 지형을 사용합니다.",
+  "approximate": true,
+  "taxon": "Protoceratops",
+  "bodyLength": 1.8,
+  "diet": "초식",
+  "visual": "horned",
+  "locationKind": "화석 발견 국가의 대표 위치"
+ },
+ {
+  "id": "834",
+  "start": -84998050,
+  "end": -74998050,
+  "category": "nature",
+  "title": "오비랍토르의 시대",
+  "summary": "이빨 없는 부리와 두 발 보행이 특징인 소형 수각류입니다.",
+  "url": "https://www.nhm.ac.uk/discover/dino-directory/oviraptor.html",
+  "source": "Natural History Museum",
+  "topics": [
+   "dinosaurs"
+  ],
+  "place": "몽골 · 화석 발견 국가",
+  "lon": 103.8,
+  "lat": 46.8,
+  "unmapped": false,
+  "evidence": "화석 기록",
+  "note": "연대·몸길이는 박물관 도감의 근삿값입니다. 점은 발견 국가를 대표하며 정확한 발굴지·기원지·전체 서식 범위가 아닙니다. 현재 지형을 사용합니다.",
+  "approximate": true,
+  "taxon": "Oviraptor",
+  "bodyLength": 2,
+  "diet": "잡식",
+  "visual": "crested",
+  "locationKind": "화석 발견 국가의 대표 위치"
+ },
+ {
+  "id": "835",
+  "start": -114998050,
+  "end": -107998050,
+  "category": "nature",
+  "title": "데이노니쿠스의 시대",
+  "summary": "낫 모양 뒷발톱과 길고 단단한 꼬리를 지녔던 포식자입니다.",
+  "url": "https://www.nhm.ac.uk/discover/dino-directory/deinonychus.html",
+  "source": "Natural History Museum",
+  "topics": [
+   "dinosaurs"
+  ],
+  "place": "미국 · 화석 발견 국가",
+  "lon": -109,
+  "lat": 46,
+  "unmapped": false,
+  "evidence": "화석 기록",
+  "note": "연대·몸길이는 박물관 도감의 근삿값입니다. 점은 발견 국가를 대표하며 정확한 발굴지·기원지·전체 서식 범위가 아닙니다. 현재 지형을 사용합니다.",
+  "approximate": true,
+  "taxon": "Deinonychus",
+  "bodyLength": 3.4,
+  "diet": "육식",
+  "visual": "raptor",
+  "locationKind": "화석 발견 국가의 대표 위치"
+ },
+ {
+  "id": "836",
+  "start": -70998050,
+  "end": -68998050,
+  "category": "nature",
+  "title": "카르노타우루스의 시대",
+  "summary": "눈 위의 한 쌍의 뿔과 매우 작은 앞다리가 특징입니다.",
+  "url": "https://www.nhm.ac.uk/discover/dino-directory/carnotaurus.html",
+  "source": "Natural History Museum",
+  "topics": [
+   "dinosaurs"
+  ],
+  "place": "아르헨티나 · 화석 발견 국가",
+  "lon": -68,
+  "lat": -44,
+  "unmapped": false,
+  "evidence": "화석 기록",
+  "note": "연대·몸길이는 박물관 도감의 근삿값입니다. 점은 발견 국가를 대표하며 정확한 발굴지·기원지·전체 서식 범위가 아닙니다. 현재 지형을 사용합니다.",
+  "approximate": true,
+  "taxon": "Carnotaurus",
+  "bodyLength": 8,
+  "diet": "육식",
+  "visual": "dinosaur",
+  "locationKind": "화석 발견 국가의 대표 위치"
+ },
+ {
+  "id": "837",
+  "start": -89998050,
+  "end": -89998050,
+  "category": "nature",
+  "title": "아르헨티노사우루스의 시대",
+  "summary": "거대한 용각류입니다. 불완전한 화석 때문에 정확한 몸 크기의 추정에는 불확실성이 있습니다.",
+  "url": "https://www.nhm.ac.uk/discover/dino-directory/argentinosaurus.html",
+  "source": "Natural History Museum",
+  "topics": [
+   "dinosaurs"
+  ],
+  "place": "아르헨티나 · 화석 발견 국가",
+  "lon": -69,
+  "lat": -39,
+  "unmapped": false,
+  "evidence": "화석 기록",
+  "note": "연대·몸길이는 박물관 도감의 근삿값입니다. 점은 발견 국가를 대표하며 정확한 발굴지·기원지·전체 서식 범위가 아닙니다. 현재 지형을 사용합니다.",
+  "approximate": true,
+  "taxon": "Argentinosaurus",
+  "bodyLength": 35,
+  "diet": "초식",
+  "visual": "sauropod",
+  "locationKind": "화석 발견 국가의 대표 위치"
+ },
+ {
+  "id": "838",
+  "start": -224998050,
+  "end": -189998050,
+  "category": "nature",
+  "title": "코엘로피시스의 시대",
+  "summary": "가벼운 몸과 날카로운 이빨을 지닌 초기 육식 공룡입니다.",
+  "url": "https://www.nhm.ac.uk/discover/dino-directory/coelophysis.html",
+  "source": "Natural History Museum",
+  "topics": [
+   "dinosaurs"
+  ],
+  "place": "미국 · 화석 발견 국가",
+  "lon": -106,
+  "lat": 36,
+  "unmapped": false,
+  "evidence": "화석 기록",
+  "note": "연대·몸길이는 박물관 도감의 근삿값입니다. 점은 발견 국가를 대표하며 정확한 발굴지·기원지·전체 서식 범위가 아닙니다. 현재 지형을 사용합니다.",
+  "approximate": true,
+  "taxon": "Coelophysis",
+  "bodyLength": 2,
+  "diet": "육식",
+  "visual": "raptor",
+  "locationKind": "화석 발견 국가의 대표 위치"
+ },
+ {
+  "id": "839",
+  "start": -209998050,
+  "end": -209998050,
+  "category": "nature",
+  "title": "플라테오사우루스의 시대",
+  "summary": "트라이아스기에 살았던 긴 목의 초식 공룡으로 유럽에 화석이 남아 있습니다.",
+  "url": "https://www.nhm.ac.uk/discover/dino-directory/plateosaurus.html",
+  "source": "Natural History Museum",
+  "topics": [
+   "dinosaurs"
+  ],
+  "place": "독일 · 화석 발견 국가",
+  "lon": 9,
+  "lat": 50,
+  "unmapped": false,
+  "evidence": "화석 기록",
+  "note": "연대·몸길이는 박물관 도감의 근삿값입니다. 점은 발견 국가를 대표하며 정확한 발굴지·기원지·전체 서식 범위가 아닙니다. 현재 지형을 사용합니다.",
+  "approximate": true,
+  "taxon": "Plateosaurus",
+  "bodyLength": 7,
+  "diet": "초식",
+  "visual": "sauropod",
+  "locationKind": "화석 발견 국가의 대표 위치"
+ },
+ {
+  "id": "840",
+  "start": -183998050,
+  "end": -183998050,
+  "category": "nature",
+  "title": "딜로포사우루스의 시대",
+  "summary": "머리에 두 개의 볏이 있던 쥐라기 초기 수각류입니다.",
+  "url": "https://www.nhm.ac.uk/discover/dino-directory/dilophosaurus.html",
+  "source": "Natural History Museum",
+  "topics": [
+   "dinosaurs"
+  ],
+  "place": "미국 · 화석 발견 국가",
+  "lon": -111,
+  "lat": 35,
+  "unmapped": false,
+  "evidence": "화석 기록",
+  "note": "연대·몸길이는 박물관 도감의 근삿값입니다. 점은 발견 국가를 대표하며 정확한 발굴지·기원지·전체 서식 범위가 아닙니다. 현재 지형을 사용합니다.",
+  "approximate": true,
+  "taxon": "Dilophosaurus",
+  "bodyLength": 7,
+  "diet": "육식",
+  "visual": "crested",
+  "locationKind": "화석 발견 국가의 대표 위치"
+ },
+ {
+  "id": "841",
+  "start": -69998050,
+  "end": -69998050,
+  "category": "nature",
+  "title": "테리지노사우루스의 시대",
+  "summary": "매우 긴 앞발톱을 가진 대형 초식 수각류입니다.",
+  "url": "https://www.nhm.ac.uk/discover/dino-directory/therizinosaurus.html",
+  "source": "Natural History Museum",
+  "topics": [
+   "dinosaurs"
+  ],
+  "place": "몽골 · 화석 발견 국가",
+  "lon": 103.8,
+  "lat": 46.8,
+  "unmapped": false,
+  "evidence": "화석 기록",
+  "note": "연대·몸길이는 박물관 도감의 근삿값입니다. 점은 발견 국가를 대표하며 정확한 발굴지·기원지·전체 서식 범위가 아닙니다. 현재 지형을 사용합니다.",
+  "approximate": true,
+  "taxon": "Therizinosaurus",
+  "bodyLength": 10,
+  "diet": "초식",
+  "visual": "raptor",
+  "locationKind": "화석 발견 국가의 대표 위치"
+ },
+ {
+  "id": "842",
+  "start": 1996,
+  "end": 1996,
+  "category": "viral",
+  "title": "댄싱 베이비의 확산",
+  "summary": "춤추는 아기 3D 애니메이션이 이메일과 웹을 통해 퍼진 초기 바이럴 사례입니다.",
+  "url": "https://en.wikipedia.org/wiki/Dancing_baby",
+  "source": "Wikipedia",
+  "topics": [
+   "meme"
+  ],
+  "place": "온라인 · 전 세계",
+  "lon": null,
+  "lat": null,
+  "unmapped": true,
+  "evidence": "유행·콘텐츠",
+  "note": "게시·확산 시점을 구분한 대표 연도입니다. 위치는 특정하지 않습니다."
+ },
+ {
+  "id": "843",
+  "start": 1998,
+  "end": 1998,
+  "category": "viral",
+  "title": "햄스터 댄스 웹페이지",
+  "summary": "반복 GIF와 음악을 결합한 웹페이지가 링크 공유 문화를 보여주었습니다.",
+  "url": "https://en.wikipedia.org/wiki/Hampster_Dance",
+  "source": "Wikipedia",
+  "topics": [
+   "meme"
+  ],
+  "place": "온라인 · 전 세계",
+  "lon": null,
+  "lat": null,
+  "unmapped": true,
+  "evidence": "유행·콘텐츠",
+  "note": "게시·확산 시점을 구분한 대표 연도입니다. 위치는 특정하지 않습니다."
+ },
+ {
+  "id": "844",
+  "start": 2001,
+  "end": 2001,
+  "category": "viral",
+  "title": "올 유어 베이스 밈의 확산",
+  "summary": "게임의 어색한 영어 번역 문구가 이미지 합성과 영상으로 재가공되며 유행했습니다. 게임 출시와 구분한 확산 연도입니다.",
+  "url": "https://en.wikipedia.org/wiki/All_your_base_are_belong_to_us",
+  "source": "Wikipedia",
+  "topics": [
+   "meme"
+  ],
+  "place": "온라인 · 전 세계",
+  "lon": null,
+  "lat": null,
+  "unmapped": true,
+  "evidence": "유행·콘텐츠",
+  "note": "게시·확산 시점을 구분한 대표 연도입니다. 위치는 특정하지 않습니다."
+ },
+ {
+  "id": "845",
+  "start": 2004,
+  "end": 2004,
+  "category": "viral",
+  "title": "누마누마 립싱크 영상",
+  "summary": "웹캠 앞에서 노래를 따라 부르는 영상이 공유되며 개인 제작 바이럴 영상의 사례가 됐습니다.",
+  "url": "https://en.wikipedia.org/wiki/Numa_Numa",
+  "source": "Wikipedia",
+  "topics": [
+   "meme"
+  ],
+  "place": "온라인 · 전 세계",
+  "lon": null,
+  "lat": null,
+  "unmapped": true,
+  "evidence": "유행·콘텐츠",
+  "note": "게시·확산 시점을 구분한 대표 연도입니다. 위치는 특정하지 않습니다."
+ },
+ {
+  "id": "846",
+  "start": 2005,
+  "end": 2005,
+  "category": "viral",
+  "title": "리로이 젠킨스 영상",
+  "summary": "월드 오브 워크래프트의 돌진 장면을 연출한 영상이 게임 커뮤니티의 유행어가 됐습니다.",
+  "url": "https://en.wikipedia.org/wiki/Leeroy_Jenkins",
+  "source": "Wikipedia",
+  "topics": [
+   "meme"
+  ],
+  "place": "온라인 · 전 세계",
+  "lon": null,
+  "lat": null,
+  "unmapped": true,
+  "evidence": "유행·콘텐츠",
+  "note": "게시·확산 시점을 구분한 대표 연도입니다. 위치는 특정하지 않습니다."
+ },
+ {
+  "id": "847",
+  "start": 2005,
+  "end": 2005,
+  "category": "viral",
+  "title": "페페 캐릭터의 등장",
+  "summary": "맷 퓨리의 만화 캐릭터가 등장했습니다. 이후 여러 커뮤니티에서 서로 다른 의미의 밈으로 재사용됐습니다.",
+  "url": "https://en.wikipedia.org/wiki/Pepe_the_Frog",
+  "source": "Wikipedia",
+  "topics": [
+   "meme"
+  ],
+  "place": "온라인 · 전 세계",
+  "lon": null,
+  "lat": null,
+  "unmapped": true,
+  "evidence": "유행·콘텐츠",
+  "note": "게시·확산 시점을 구분한 대표 연도입니다. 위치는 특정하지 않습니다."
+ },
+ {
+  "id": "848",
+  "start": 2007,
+  "end": 2007,
+  "category": "viral",
+  "title": "초콜릿 레인 바이럴",
+  "summary": "테이 존데이의 노래 영상이 독특한 목소리와 연출로 널리 공유됐습니다.",
+  "url": "https://en.wikipedia.org/wiki/Chocolate_Rain",
+  "source": "Wikipedia",
+  "topics": [
+   "meme"
+  ],
+  "place": "온라인 · 전 세계",
+  "lon": null,
+  "lat": null,
+  "unmapped": true,
+  "evidence": "유행·콘텐츠",
+  "note": "게시·확산 시점을 구분한 대표 연도입니다. 위치는 특정하지 않습니다."
+ },
+ {
+  "id": "849",
+  "start": 2008,
+  "end": 2008,
+  "category": "viral",
+  "title": "트롤페이스의 등장",
+  "summary": "장난스러운 표정의 그림이 온라인 트롤링을 나타내는 반응 이미지로 퍼졌습니다.",
+  "url": "https://en.wikipedia.org/wiki/Trollface",
+  "source": "Wikipedia",
+  "topics": [
+   "meme"
+  ],
+  "place": "온라인 · 전 세계",
+  "lon": null,
+  "lat": null,
+  "unmapped": true,
+  "evidence": "유행·콘텐츠",
+  "note": "게시·확산 시점을 구분한 대표 연도입니다. 위치는 특정하지 않습니다."
+ },
+ {
+  "id": "850",
+  "start": 2009,
+  "end": 2009,
+  "category": "viral",
+  "title": "키보드 캣 리믹스",
+  "summary": "고양이가 건반을 치는 옛 영상이 다른 영상의 결말에 붙는 리믹스로 유행했습니다. 촬영·최초 업로드와 구분한 확산 연도입니다.",
+  "url": "https://en.wikipedia.org/wiki/Keyboard_Cat",
+  "source": "Wikipedia",
+  "topics": [
+   "meme"
+  ],
+  "place": "온라인 · 전 세계",
+  "lon": null,
+  "lat": null,
+  "unmapped": true,
+  "evidence": "유행·콘텐츠",
+  "note": "게시·확산 시점을 구분한 대표 연도입니다. 위치는 특정하지 않습니다."
+ },
+ {
+  "id": "851",
+  "start": 2010,
+  "end": 2010,
+  "category": "viral",
+  "title": "더블 레인보우 영상",
+  "summary": "쌍무지개를 보고 감탄하는 영상이 패러디와 음악 리믹스로 번졌습니다.",
+  "url": "https://en.wikipedia.org/wiki/Double_Rainbow_(viral_video)",
+  "source": "Wikipedia",
+  "topics": [
+   "meme"
+  ],
+  "place": "온라인 · 전 세계",
+  "lon": null,
+  "lat": null,
+  "unmapped": true,
+  "evidence": "유행·콘텐츠",
+  "note": "게시·확산 시점을 구분한 대표 연도입니다. 위치는 특정하지 않습니다."
+ },
+ {
+  "id": "852",
+  "start": 2011,
+  "end": 2011,
+  "category": "viral",
+  "title": "하이드 더 페인 해럴드",
+  "summary": "웃는 표정의 스톡 사진이 불편함을 숨기는 상황을 표현하는 밈으로 쓰였습니다.",
+  "url": "https://en.wikipedia.org/wiki/Hide_the_Pain_Harold",
+  "source": "Wikipedia",
+  "topics": [
+   "meme"
+  ],
+  "place": "온라인 · 전 세계",
+  "lon": null,
+  "lat": null,
+  "unmapped": true,
+  "evidence": "유행·콘텐츠",
+  "note": "게시·확산 시점을 구분한 대표 연도입니다. 위치는 특정하지 않습니다."
+ },
+ {
+  "id": "853",
+  "start": 2012,
+  "end": 2012,
+  "category": "viral",
+  "title": "그럼피 캣의 인기",
+  "summary": "불만스러워 보이는 고양이 사진이 부정적인 반응을 표현하는 밈으로 확산했습니다.",
+  "url": "https://en.wikipedia.org/wiki/Grumpy_Cat",
+  "source": "Wikipedia",
+  "topics": [
+   "meme"
+  ],
+  "place": "온라인 · 전 세계",
+  "lon": null,
+  "lat": null,
+  "unmapped": true,
+  "evidence": "유행·콘텐츠",
+  "note": "게시·확산 시점을 구분한 대표 연도입니다. 위치는 특정하지 않습니다."
+ },
+ {
+  "id": "854",
+  "start": 2013,
+  "end": 2013,
+  "category": "viral",
+  "title": "디스 이즈 파인 만화",
+  "summary": "불타는 방에서 태연한 개가 등장하는 만화가 공개됐고 이후 위기 속 체념을 표현하는 밈이 됐습니다.",
+  "url": "https://en.wikipedia.org/wiki/This_is_fine",
+  "source": "Wikipedia",
+  "topics": [
+   "meme"
+  ],
+  "place": "온라인 · 전 세계",
+  "lon": null,
+  "lat": null,
+  "unmapped": true,
+  "evidence": "유행·콘텐츠",
+  "note": "게시·확산 시점을 구분한 대표 연도입니다. 위치는 특정하지 않습니다."
+ },
+ {
+  "id": "855",
+  "start": 2014,
+  "end": 2014,
+  "category": "viral",
+  "title": "트위치 플레이즈 포켓몬",
+  "summary": "시청자들의 채팅 명령을 모아 하나의 게임을 함께 조작하는 실험이 인기를 얻었습니다.",
+  "url": "https://en.wikipedia.org/wiki/Twitch_Plays_Pok%C3%A9mon",
+  "source": "Wikipedia",
+  "topics": [
+   "meme"
+  ],
+  "place": "온라인 · 전 세계",
+  "lon": null,
+  "lat": null,
+  "unmapped": true,
+  "evidence": "유행·콘텐츠",
+  "note": "게시·확산 시점을 구분한 대표 연도입니다. 위치는 특정하지 않습니다."
+ },
+ {
+  "id": "856",
+  "start": 2017,
+  "end": 2017,
+  "category": "viral",
+  "title": "한눈파는 남자친구 밈",
+  "summary": "2015년 촬영된 스톡 사진에 서로 다른 개념을 붙여 비교하는 밈이 2017년 확산했습니다.",
+  "url": "https://en.wikipedia.org/wiki/Distracted_boyfriend",
+  "source": "Wikipedia",
+  "topics": [
+   "meme"
+  ],
+  "place": "온라인 · 전 세계",
+  "lon": null,
+  "lat": null,
+  "unmapped": true,
+  "evidence": "유행·콘텐츠",
+  "note": "게시·확산 시점을 구분한 대표 연도입니다. 위치는 특정하지 않습니다."
+ },
+ {
+  "id": "857",
+  "start": 2018,
+  "end": 2018,
+  "category": "viral",
+  "title": "야니·로럴 청각 논쟁",
+  "summary": "같은 음성을 서로 다른 단어로 듣는 현상이 온라인 토론과 실험으로 번졌습니다.",
+  "url": "https://en.wikipedia.org/wiki/Yanny_or_Laurel",
+  "source": "Wikipedia",
+  "topics": [
+   "meme"
+  ],
+  "place": "온라인 · 전 세계",
+  "lon": null,
+  "lat": null,
+  "unmapped": true,
+  "evidence": "유행·콘텐츠",
+  "note": "게시·확산 시점을 구분한 대표 연도입니다. 위치는 특정하지 않습니다."
+ },
+ {
+  "id": "858",
+  "start": 2020,
+  "end": 2020,
+  "category": "viral",
+  "title": "관짝춤 리믹스의 확산",
+  "summary": "가나의 장례 운구단 영상에 전자음악을 결합한 편집물이 세계적으로 유행했습니다.",
+  "url": "https://en.wikipedia.org/wiki/Dancing_Pallbearers",
+  "source": "Wikipedia",
+  "topics": [
+   "meme"
+  ],
+  "place": "온라인 · 전 세계",
+  "lon": null,
+  "lat": null,
+  "unmapped": true,
+  "evidence": "유행·콘텐츠",
+  "note": "게시·확산 시점을 구분한 대표 연도입니다. 위치는 특정하지 않습니다."
+ },
+ {
+  "id": "859",
+  "start": 2021,
+  "end": 2021,
+  "category": "viral",
+  "title": "줌 고양이 변호사 영상",
+  "summary": "화상 법정에서 고양이 필터를 끄지 못한 변호사의 장면이 공유됐습니다.",
+  "url": "https://en.wikipedia.org/wiki/Zoom_Cat_Lawyer",
+  "source": "Wikipedia",
+  "topics": [
+   "meme"
+  ],
+  "place": "온라인 · 전 세계",
+  "lon": null,
+  "lat": null,
+  "unmapped": true,
+  "evidence": "유행·콘텐츠",
+  "note": "게시·확산 시점을 구분한 대표 연도입니다. 위치는 특정하지 않습니다."
+ },
+ {
+  "id": "860",
+  "start": 2022,
+  "end": 2022,
+  "category": "viral",
+  "title": "워들 결과 공유 열풍",
+  "summary": "2021년 공개된 단어 게임의 결과를 색깔 격자로 공유하는 문화가 2022년 널리 퍼졌습니다.",
+  "url": "https://en.wikipedia.org/wiki/Wordle",
+  "source": "Wikipedia",
+  "topics": [
+   "meme"
+  ],
+  "place": "온라인 · 전 세계",
+  "lon": null,
+  "lat": null,
+  "unmapped": true,
+  "evidence": "유행·콘텐츠",
+  "note": "게시·확산 시점을 구분한 대표 연도입니다. 위치는 특정하지 않습니다."
+ },
+ {
+  "id": "861",
+  "start": 2023,
+  "end": 2023,
+  "category": "viral",
+  "title": "바벤하이머 밈",
+  "summary": "분위기가 다른 영화 바비와 오펜하이머의 동시 개봉이 합성 이미지와 연속 관람 유행으로 이어졌습니다.",
+  "url": "https://en.wikipedia.org/wiki/Barbenheimer",
+  "source": "Wikipedia",
+  "topics": [
+   "meme"
+  ],
+  "place": "온라인 · 전 세계",
+  "lon": null,
+  "lat": null,
+  "unmapped": true,
+  "evidence": "유행·콘텐츠",
+  "note": "게시·확산 시점을 구분한 대표 연도입니다. 위치는 특정하지 않습니다."
+ },
+ {
+  "id": "862",
+  "start": 2023,
+  "end": 2023,
+  "category": "viral",
+  "title": "스키비디 토일렛의 확산",
+  "summary": "기묘한 캐릭터가 등장하는 짧은 애니메이션 시리즈가 영상 플랫폼에서 인기를 얻었습니다.",
+  "url": "https://en.wikipedia.org/wiki/Skibidi_Toilet",
+  "source": "Wikipedia",
+  "topics": [
+   "meme"
+  ],
+  "place": "온라인 · 전 세계",
+  "lon": null,
+  "lat": null,
+  "unmapped": true,
+  "evidence": "유행·콘텐츠",
+  "note": "게시·확산 시점을 구분한 대표 연도입니다. 위치는 특정하지 않습니다."
+ },
+ {
+  "id": "863",
+  "start": 2020,
+  "end": 2020,
+  "category": "viral",
+  "title": "1일 1깡 밈",
+  "summary": "2017년 발표된 비의 깡 뮤직비디오가 댓글과 패러디를 통해 2020년 재조명됐습니다.",
+  "url": "https://m-en.yna.co.kr/view/AEN20200521005200315",
+  "source": "연합뉴스",
+  "topics": [
+   "meme",
+   "korea"
+  ],
+  "place": "온라인 · 한국",
+  "lon": null,
+  "lat": null,
+  "unmapped": true,
+  "evidence": "유행·콘텐츠",
+  "note": "게시·확산 시점을 구분한 대표 연도입니다. 위치는 특정하지 않습니다."
+ },
+ {
+  "id": "864",
+  "start": 2020,
+  "end": 2020,
+  "category": "viral",
+  "title": "아무노래 챌린지",
+  "summary": "지코의 노래에 맞춰 짧은 안무를 따라 하는 챌린지가 소셜미디어에 확산했습니다.",
+  "url": "https://www.kocca.kr/trend/vol23/file/BROADCASTING_TREND_INSIGHT_Vol_23.pdf",
+  "source": "한국콘텐츠진흥원",
+  "topics": [
+   "meme",
+   "korea"
+  ],
+  "place": "온라인 · 한국",
+  "lon": null,
+  "lat": null,
+  "unmapped": true,
+  "evidence": "유행·콘텐츠",
+  "note": "게시·확산 시점을 구분한 대표 연도입니다. 위치는 특정하지 않습니다."
+ },
+ {
+  "id": "865",
+  "start": 2021,
+  "end": 2021,
+  "category": "viral",
+  "title": "브레이브걸스 롤린 역주행",
+  "summary": "2017년 곡의 공연과 댓글을 모은 편집 영상이 유행하면서 음원도 다시 주목받았습니다.",
+  "url": "https://www.koreatimes.co.kr/entertainment/k-pop/20210302/brave-girls-enjoy-belated-success-on-music-charts-with-rollin",
+  "source": "The Korea Times",
+  "topics": [
+   "meme",
+   "korea"
+  ],
+  "place": "온라인 · 한국",
+  "lon": null,
+  "lat": null,
+  "unmapped": true,
+  "evidence": "유행·콘텐츠",
+  "note": "게시·확산 시점을 구분한 대표 연도입니다. 위치는 특정하지 않습니다."
+ },
+ {
+  "id": "866",
+  "start": 2016,
+  "end": 2016,
+  "category": "viral",
+  "title": "테이 챗봇의 운영 중단",
+  "summary": "마이크로소프트는 공격적인 발언을 내놓은 테이 챗봇을 중단하고 공개 사과했습니다.",
+  "url": "https://blogs.microsoft.com/blog/2016/03/25/learning-tays-introduction/",
+  "source": "Microsoft",
+  "topics": [
+   "ai"
+  ],
+  "place": "온라인 · 전 세계",
+  "lon": null,
+  "lat": null,
+  "unmapped": true,
+  "evidence": "공식 발표",
+  "note": "게시·확산 시점을 구분한 대표 연도입니다. 위치는 특정하지 않습니다.",
+  "visual": "robot"
+ },
+ {
+  "id": "867",
+  "start": 2021,
+  "end": 2021,
+  "category": "viral",
+  "title": "이루다 챗봇의 개인정보·차별 논란",
+  "summary": "챗봇의 차별적 답변과 학습에 사용된 대화 데이터 문제가 불거졌고 개발사는 관련 데이터와 알고리즘의 폐기 계획을 밝혔습니다.",
+  "url": "https://en.yna.co.kr/view/AEN20210115006600320",
+  "source": "연합뉴스",
+  "topics": [
+   "ai",
+   "korea"
+  ],
+  "place": "온라인 · 한국",
+  "lon": null,
+  "lat": null,
+  "unmapped": true,
+  "evidence": "논란·회사 발표",
+  "note": "게시·확산 시점을 구분한 대표 연도입니다. 위치는 특정하지 않습니다.",
+  "visual": "robot"
+ },
+ {
+  "id": "868",
+  "start": 2022,
+  "end": 2022,
+  "category": "viral",
+  "title": "ChatGPT 공개",
+  "summary": "대화형 AI의 연구 프리뷰가 공개되며 일반 이용자가 질문·글쓰기·코딩을 대화로 시도할 수 있게 됐습니다.",
+  "url": "https://openai.com/index/chatgpt/",
+  "source": "OpenAI",
+  "topics": [
+   "ai"
+  ],
+  "place": "온라인 · 전 세계",
+  "lon": null,
+  "lat": null,
+  "unmapped": true,
+  "evidence": "공식 공개",
+  "note": "게시·확산 시점을 구분한 대표 연도입니다. 위치는 특정하지 않습니다.",
+  "visual": "robot"
+ },
+ {
+  "id": "869",
+  "start": 2023,
+  "end": 2023,
+  "category": "viral",
+  "title": "AI 교황 패딩 이미지의 확산",
+  "summary": "교황이 흰 패딩을 입은 것처럼 만든 AI 이미지가 실제 사진으로 오인되며 퍼졌습니다.",
+  "url": "https://www.smithsonianmag.com/smart-news/is-it-unethical-to-create-ai-generated-images-of-public-figures-180981900/",
+  "source": "Smithsonian Magazine",
+  "topics": [
+   "ai",
+   "meme"
+  ],
+  "place": "온라인 · 전 세계",
+  "lon": null,
+  "lat": null,
+  "unmapped": true,
+  "evidence": "합성 이미지",
+  "note": "실제 착용 장면의 사진이 아닙니다. 합성물 확산 사건을 기록하며 원본 이미지나 인물의 행동으로 제시하지 않습니다.",
+  "visual": "robot"
+ },
+ {
+  "id": "870",
+  "start": 2023,
+  "end": 2023,
+  "category": "viral",
+  "title": "펜타곤 폭발 가짜 이미지",
+  "summary": "실제로 일어나지 않은 폭발을 보여주는 이미지가 온라인에 퍼졌습니다. AI 생성 가능성이 지적됐습니다.",
+  "url": "https://www.youtube.com/watch?v=JWPCMolbtXk",
+  "source": "ABC News",
+  "topics": [
+   "ai",
+   "conspiracy"
+  ],
+  "place": "온라인 · 전 세계",
+  "lon": null,
+  "lat": null,
+  "unmapped": true,
+  "evidence": "허위 정보",
+  "note": "폭발 보도는 허위입니다. AI 생성 여부는 당시 보도에서 가능성으로 평가됐으며 제작 수단을 확정하지 않습니다.",
+  "visual": "robot"
+ },
+ {
+  "id": "871",
+  "start": 2024,
+  "end": 2024,
+  "category": "viral",
+  "title": "제미나이 인물 이미지 생성 중단",
+  "summary": "구글은 역사적 맥락에 맞지 않는 인물 이미지 문제를 인정하고 해당 생성 기능을 일시 중단했습니다.",
+  "url": "https://blog.google/products-and-platforms/products/gemini/gemini-image-generation-issue/",
+  "source": "Google",
+  "topics": [
+   "ai"
+  ],
+  "place": "온라인 · 전 세계",
+  "lon": null,
+  "lat": null,
+  "unmapped": true,
+  "evidence": "공식 발표",
+  "note": "게시·확산 시점을 구분한 대표 연도입니다. 위치는 특정하지 않습니다.",
+  "visual": "robot"
+ },
+ {
+  "id": "872",
+  "start": 2024,
+  "end": 2024,
+  "category": "viral",
+  "title": "바이든 음성 사칭 자동전화 제재",
+  "summary": "AI로 대통령의 목소리를 흉내 낸 선거 관련 자동전화에 대해 FCC가 과징금을 부과했습니다.",
+  "url": "https://docs.fcc.gov/public/attachments/DOC-405811A1.pdf",
+  "source": "FCC",
+  "topics": [
+   "ai",
+   "controversy"
+  ],
+  "place": "미국 · 뉴햄프셔",
+  "lon": -71.54,
+  "lat": 43.21,
+  "unmapped": false,
+  "evidence": "행정 제재",
+  "note": "2024년 9월 26일 FCC 결정에 관한 기록입니다. 실제 대통령의 발언이 아니며 별도 형사재판 결과와 구분합니다.",
+  "visual": "robot",
+  "locationKind": "전화가 겨냥한 지역"
+ },
+ {
+  "id": "873",
+  "start": 2024,
+  "end": 2024,
+  "category": "viral",
+  "title": "한국 딥페이크 성범죄 공론화",
+  "summary": "동의 없이 얼굴을 합성한 성적 이미지의 제작·유포 피해가 보도되며 대응 요구가 커졌습니다.",
+  "url": "https://apnews.com/article/df98e1a6793a245ac14afe8ec2366101",
+  "source": "AP",
+  "topics": [
+   "ai",
+   "korea",
+   "controversy"
+  ],
+  "place": "온라인 · 한국",
+  "lon": null,
+  "lat": null,
+  "unmapped": true,
+  "evidence": "피해 보도",
+  "note": "피해자 식별 정보와 합성물은 수록하지 않습니다. 특정 개인의 미확정 혐의를 기록한 항목이 아닙니다.",
+  "visual": "robot"
+ },
+ {
+  "id": "874",
+  "start": 2025,
+  "end": 2025,
+  "category": "viral",
+  "title": "지브리풍 AI 이미지 유행",
+  "summary": "사진을 애니메이션풍으로 바꾸는 AI 이미지가 널리 공유되면서 창작자의 권리와 학습 데이터 논쟁도 이어졌습니다.",
+  "url": "https://apnews.com/article/0f4cb487ec3042dd5b43ad47879b91f4",
+  "source": "AP",
+  "topics": [
+   "ai",
+   "meme"
+  ],
+  "place": "온라인 · 전 세계",
+  "lon": null,
+  "lat": null,
+  "unmapped": true,
+  "evidence": "유행·논쟁",
+  "note": "유행과 논쟁의 발생을 기록합니다. 특정 결과물의 저작권 침해 여부를 판정하는 항목은 아닙니다.",
+  "visual": "robot"
+ },
+ {
+  "id": "875",
+  "start": 2025,
+  "end": 2025,
+  "category": "viral",
+  "title": "이탈리안 브레인롯 밈",
+  "summary": "AI로 만든 기묘한 동물·사물 혼합 캐릭터와 말장난 음성이 짧은 영상으로 확산했습니다.",
+  "url": "https://abcnews.com/GMA/Family/parents-viral-italian-brainrot-trend-taking-kids-screens/story?id=121751636",
+  "source": "ABC News",
+  "topics": [
+   "ai",
+   "meme"
+  ],
+  "place": "온라인 · 전 세계",
+  "lon": null,
+  "lat": null,
+  "unmapped": true,
+  "evidence": "유행·콘텐츠",
+  "note": "게시·확산 시점을 구분한 대표 연도입니다. 위치는 특정하지 않습니다.",
+  "visual": "robot"
+ },
+ {
+  "id": "876",
+  "start": 2020,
+  "end": 2020,
+  "category": "viral",
+  "title": "한국 유튜브 뒷광고 논란",
+  "summary": "광고·협찬 사실을 충분히 밝히지 않은 콘텐츠를 둘러싸고 사과와 표시 방식 개선 요구가 이어졌습니다.",
+  "url": "https://en.yna.co.kr/view/AEN20200807005900315",
+  "source": "연합뉴스",
+  "topics": [
+   "streaming",
+   "korea",
+   "controversy"
+  ],
+  "place": "온라인 · 한국",
+  "lon": null,
+  "lat": null,
+  "unmapped": true,
+  "evidence": "논란·공개 사과",
+  "note": "업계 전반의 광고 표시 논란을 기록합니다. 관련 크리에이터 모두에게 같은 위반이나 법적 책임이 인정됐다는 의미는 아닙니다.",
+  "visual": "broadcast"
+ },
+ {
+  "id": "877",
+  "start": 2020,
+  "end": 2020,
+  "category": "viral",
+  "title": "가짜사나이의 흥행과 공개 중단",
+  "summary": "유튜브 군사훈련 예능이 흥행한 뒤 과도한 훈련 묘사와 출연진 논란 속에 영상 공개가 중단됐습니다.",
+  "url": "https://www.koreajoongangdaily.com/entertainment/fake-men-in-hot-water-over-violent-and-degrading-training-scenes/11355275",
+  "source": "Korea JoongAng Daily",
+  "topics": [
+   "streaming",
+   "korea"
+  ],
+  "place": "온라인 · 한국",
+  "lon": null,
+  "lat": null,
+  "unmapped": true,
+  "evidence": "콘텐츠 논란",
+  "note": "프로그램 공개와 중단을 기록합니다. 당시 인터넷에 제기된 출연자별 사생활 의혹은 사실로 수록하지 않습니다.",
+  "visual": "broadcast"
+ },
+ {
+  "id": "878",
+  "start": 2021,
+  "end": 2021,
+  "category": "viral",
+  "title": "인터넷방송 시청자 수 조작 판결",
+  "summary": "돈을 받고 가짜 계정으로 시청자 수를 부풀린 일당에 대한 유죄 판결이 대법원에서 확정됐습니다.",
+  "url": "https://www.yna.co.kr/amp/view/AKR20210518140100004",
+  "source": "연합뉴스",
+  "topics": [
+   "streaming",
+   "korea",
+   "controversy"
+  ],
+  "place": "한국 · 서울",
+  "lon": 127.01,
+  "lat": 37.49,
+  "unmapped": false,
+  "evidence": "확정 판결",
+  "note": "지도는 사건과 관련된 대표 위치이며 전체 영향 범위나 진원지를 뜻하지 않습니다.",
+  "locationKind": "재판 장소",
+  "visual": "broadcast"
+ },
+ {
+  "id": "879",
+  "start": 2021,
+  "end": 2021,
+  "category": "viral",
+  "title": "BJ 코인 선투자·홍보 논란",
+  "summary": "방송인의 암호화폐 선투자와 방송 홍보를 둘러싸고 이해충돌 및 시청자 보호 문제가 제기됐습니다.",
+  "url": "https://zdnet.co.kr/view/?no=20210708184940",
+  "source": "ZDNet Korea",
+  "topics": [
+   "streaming",
+   "korea",
+   "controversy"
+  ],
+  "place": "온라인 · 한국",
+  "lon": null,
+  "lat": null,
+  "unmapped": true,
+  "evidence": "논란",
+  "note": "2021년 보도된 이해충돌 논란입니다. 특정 방송인의 사기 유죄나 수익 실현을 확정하는 기록이 아닙니다.",
+  "visual": "broadcast"
+ },
+ {
+  "id": "880",
+  "start": 2024,
+  "end": 2024,
+  "category": "viral",
+  "title": "트위치의 한국 사업 종료",
+  "summary": "트위치가 한국 사업을 종료하면서 방송인과 시청자들의 플랫폼 이동이 이어졌습니다.",
+  "url": "https://blog.twitch.tv/en/2023/12/05/an-update-on-twitch-in-korea/",
+  "source": "Twitch",
+  "topics": [
+   "streaming",
+   "korea"
+  ],
+  "place": "온라인 · 한국",
+  "lon": null,
+  "lat": null,
+  "unmapped": true,
+  "evidence": "공식 발표",
+  "note": "2023년 발표, 한국시간 2024년 2월 27일 사업 종료입니다. 전 세계 트위치 서비스의 종료가 아닙니다.",
+  "visual": "broadcast"
+ },
+ {
+  "id": "881",
+  "start": 2024,
+  "end": 2024,
+  "category": "viral",
+  "title": "쯔양 협박 사건 관련 유튜버 기소",
+  "summary": "검찰이 쯔양을 상대로 한 협박·금품 요구 사건과 관련해 유튜버들을 기소했습니다.",
+  "url": "https://en.yna.co.kr/view/AEN20240814006700315",
+  "source": "연합뉴스",
+  "topics": [
+   "streaming",
+   "korea",
+   "controversy"
+  ],
+  "place": "한국 · 수원",
+  "lon": 127.05,
+  "lat": 37.29,
+  "unmapped": false,
+  "evidence": "기소 (당시)",
+  "note": "2024년 8월 기소 시점의 기록이며 기소 자체는 유죄 확정이 아닙니다. 피해자의 사생활 의혹은 재현하지 않습니다. 별도 2026년 확정 판결 항목과 함께 볼 수 있습니다.",
+  "locationKind": "기소 기관 소재지",
+  "visual": "broadcast"
+ },
+ {
+  "id": "882",
+  "start": 2026,
+  "end": 2026,
+  "category": "viral",
+  "title": "쯔양 협박 사건 구제역 유죄 확정",
+  "summary": "대법원이 쯔양을 협박해 금품을 받은 구제역의 징역 3년형을 확정했다고 보도됐습니다.",
+  "url": "https://www.koreaherald.com/article/10693156",
+  "source": "The Korea Herald",
+  "topics": [
+   "streaming",
+   "korea",
+   "controversy"
+  ],
+  "place": "한국 · 서울",
+  "lon": 127.01,
+  "lat": 37.49,
+  "unmapped": false,
+  "evidence": "확정 판결",
+  "note": "2026년 3월 확정 판결에 대한 기록입니다. 공범별 재판이나 별개 사건의 결과까지 동일하다는 뜻은 아닙니다.",
+  "locationKind": "재판 장소",
+  "visual": "broadcast",
+  "dateText": "2026.03"
+ },
+ {
+  "id": "883",
+  "start": 2019,
+  "end": 2019,
+  "category": "viral",
+  "title": "엡스타인 성착취 혐의 연방 기소",
+  "summary": "미 연방검찰이 제프리 엡스타인을 미성년자 성착취 및 관련 공모 혐의로 기소했습니다.",
+  "url": "https://www.justice.gov/usao-sdny/pr/jeffrey-epstein-charged-manhattan-federal-court-sex-trafficking-minors",
+  "source": "미 법무부",
+  "topics": [
+   "controversy"
+  ],
+  "place": "미국 · 뉴욕",
+  "lon": -74,
+  "lat": 40.71,
+  "unmapped": false,
+  "evidence": "기소 (당시)",
+  "note": "2019년 7월 기소 사실입니다. 이 사건은 피고인의 사망으로 재판 전 종료됐으며 유죄 판결 기록이 아닙니다. 문서에 등장하거나 교류한 제3자를 공범으로 추정하지 않습니다.",
+  "locationKind": "기소·재판 장소",
+  "dateText": "2019.07.08"
+ },
+ {
+  "id": "884",
+  "start": 2022,
+  "end": 2022,
+  "category": "viral",
+  "title": "맥스웰 성착취 범죄 징역형",
+  "summary": "엡스타인의 범행을 도운 혐의로 유죄 평결을 받은 기슬레인 맥스웰에게 징역 20년이 선고됐습니다.",
+  "url": "https://www.axios.com/2022/06/28/ghislaine-maxwell-sentencing-jeffrey-epstein",
+  "source": "Axios",
+  "topics": [
+   "controversy"
+  ],
+  "place": "미국 · 뉴욕",
+  "lon": -74,
+  "lat": 40.71,
+  "unmapped": false,
+  "evidence": "형 선고",
+  "note": "2022년 6월 선고 당시의 기록입니다. 다른 인물에 관한 온라인 명단이나 미확인 주장을 범죄 증거로 취급하지 않습니다.",
+  "locationKind": "재판 장소",
+  "dateText": "2022.06.28"
+ },
+ {
+  "id": "885",
+  "start": 2012,
+  "end": 2012,
+  "category": "viral",
+  "title": "2012년 지구 종말설",
+  "summary": "마야 달력의 주기 종료를 지구 멸망으로 해석한 주장이 퍼졌지만 예고된 종말은 일어나지 않았습니다.",
+  "url": "https://maya.nmai.si.edu/2012-resetting-count/meaning-of-2012",
+  "source": "Smithsonian",
+  "topics": [
+   "conspiracy"
+  ],
+  "place": "온라인 · 전 세계",
+  "lon": null,
+  "lat": null,
+  "unmapped": true,
+  "evidence": "허위 종말설",
+  "note": "마야 문화 전체의 믿음과 인터넷에서 퍼진 종말설은 구분합니다. 달력의 주기 종료는 지구 멸망의 근거가 아닙니다.",
+  "visual": "question"
+ },
+ {
+  "id": "886",
+  "start": 2016,
+  "end": 2016,
+  "category": "viral",
+  "title": "피자게이트 허위 음모론과 총격",
+  "summary": "근거 없는 온라인 아동범죄 음모론을 믿은 남성이 워싱턴의 피자 식당에서 총을 쐈습니다.",
+  "url": "https://apnews.com/article/81f0383fb55587350576b8265b7b5dd5",
+  "source": "AP",
+  "topics": [
+   "conspiracy",
+   "controversy"
+  ],
+  "place": "미국 · 워싱턴 D.C.",
+  "lon": -77.07,
+  "lat": 38.96,
+  "unmapped": false,
+  "evidence": "허위 음모론",
+  "note": "음모론의 범죄 주장은 근거가 없었습니다. 지도는 실제 총격 피해 장소이며 주장 속 범죄가 일어났다는 표시가 아닙니다.",
+  "locationKind": "실제 총격 발생 지역",
+  "visual": "question"
+ },
+ {
+  "id": "887",
+  "start": 2017,
+  "end": 2017,
+  "category": "viral",
+  "title": "큐어넌 음모론의 등장",
+  "summary": "익명 게시물에서 출발한 근거 없는 음모론이 여러 온라인 커뮤니티로 확산했습니다.",
+  "url": "https://www.isdglobal.org/wp-content/uploads/2020/07/The-Genesis-of-a-Conspiracy-Theory.pdf",
+  "source": "Institute for Strategic Dialogue",
+  "topics": [
+   "conspiracy"
+  ],
+  "place": "온라인 · 전 세계",
+  "lon": null,
+  "lat": null,
+  "unmapped": true,
+  "evidence": "근거 없는 음모론",
+  "note": "주장의 확산을 기록하는 항목입니다. 게시자의 신원이나 음모론의 범죄 주장이 입증됐다는 의미가 아닙니다.",
+  "visual": "question"
+ },
+ {
+  "id": "888",
+  "start": 2020,
+  "end": 2020,
+  "category": "viral",
+  "title": "5G·코로나19 허위 연관설",
+  "summary": "5G가 코로나19를 일으킨다는 허위 주장이 확산하고 영국에서 통신시설 훼손과 기술자 괴롭힘이 보고됐습니다.",
+  "url": "https://www.ofcom.org.uk/spectrum/electromagnetic-fields/clearing-up-myths-5g-and-coronavirus",
+  "source": "Ofcom",
+  "topics": [
+   "conspiracy"
+  ],
+  "place": "온라인 · 전 세계",
+  "lon": null,
+  "lat": null,
+  "unmapped": true,
+  "evidence": "허위 정보",
+  "note": "5G가 코로나19를 전파한다는 과학적 근거는 없습니다. 위치는 단일 진원지로 특정하지 않습니다.",
+  "visual": "question"
+ },
+ {
+  "id": "889",
+  "start": 1978,
+  "end": 1978,
+  "category": "viral",
+  "title": "존스타운 집단 사망 사건",
+  "summary": "가이아나의 인민사원 공동체에서 아동을 포함한 다수의 사람들이 살해되거나 사망했습니다. 방문 조사에 나선 미 의원 일행도 공격받았습니다.",
+  "url": "https://www.fbi.gov/history/cases-and-criminals/jonestown",
+  "source": "FBI",
+  "topics": [
+   "belief",
+   "controversy"
+  ],
+  "place": "가이아나 · 존스타운",
+  "lon": -59.95,
+  "lat": 7.69,
+  "unmapped": false,
+  "evidence": "수사 기록",
+  "note": "공동체의 강압과 대규모 피해를 기록합니다. 피해자 모두의 자발적 선택으로 설명하지 않습니다.",
+  "locationKind": "사건 발생 지역",
+  "visual": "archive"
+ },
+ {
+  "id": "890",
+  "start": 1995,
+  "end": 1995,
+  "category": "viral",
+  "title": "옴진리교 도쿄 지하철 테러",
+  "summary": "옴진리교가 출근 시간대 지하철에서 사린을 살포해 다수의 시민이 사망하거나 다쳤습니다.",
+  "url": "https://www.moj.go.jp/psia/25years_after_the_tokyo_subway_sarin_gas_attacks",
+  "source": "일본 공안조사청",
+  "topics": [
+   "belief",
+   "controversy"
+  ],
+  "place": "일본 · 도쿄",
+  "lon": 139.75,
+  "lat": 35.67,
+  "unmapped": false,
+  "evidence": "공식 기록",
+  "note": "범죄 행위와 피해에 관한 기록입니다. 지도는 공격받은 여러 노선의 대표 위치입니다.",
+  "locationKind": "사건 발생 지역",
+  "visual": "archive",
+  "dateText": "1995.03.20"
+ },
+ {
+  "id": "891",
+  "start": 2020,
+  "end": 2020,
+  "category": "viral",
+  "title": "NXIVM 지도자 형 선고",
+  "summary": "자기계발 조직 NXIVM의 지도자 키스 라니에레에게 성착취 등 범죄로 징역 120년이 선고됐습니다.",
+  "url": "https://www.justice.gov/usao-edny/pr/nxivm-leader-keith-raniere-sentenced-120-years-prison-racketeering-and-sex-trafficking",
+  "source": "미 법무부",
+  "topics": [
+   "belief",
+   "controversy"
+  ],
+  "place": "미국 · 브루클린",
+  "lon": -73.99,
+  "lat": 40.69,
+  "unmapped": false,
+  "evidence": "형 선고",
+  "note": "종교 일반이 아닌 조직 내 강압과 법원이 판단한 범죄를 다룹니다. 2020년 선고 기록입니다.",
+  "locationKind": "재판 장소",
+  "visual": "archive"
+ },
+ {
+  "id": "892",
+  "start": 2025,
+  "end": 2025,
+  "category": "viral",
+  "title": "JMS 정명석 징역 17년 확정",
+  "summary": "대법원이 여성 신도들을 상대로 한 성범죄 사건에서 정명석의 징역 17년형을 확정했습니다.",
+  "url": "https://en.yna.co.kr/view/AEN20250109005300315",
+  "source": "연합뉴스",
+  "topics": [
+   "belief",
+   "controversy",
+   "korea"
+  ],
+  "place": "한국 · 서울",
+  "lon": 127.01,
+  "lat": 37.49,
+  "unmapped": false,
+  "evidence": "확정 판결",
+  "note": "2025년 1월 확정된 해당 사건의 형량입니다. 다른 피해자와 관련된 별도 재판의 결과까지 포함하지 않습니다.",
+  "locationKind": "재판 장소",
+  "visual": "archive",
+  "dateText": "2025.01.09"
+ },
+ {
+  "id": "893",
+  "start": 2014,
+  "end": 2014,
+  "category": "war",
+  "title": "크림반도 병합 시도와 유엔 결의",
+  "summary": "러시아의 크림반도 병합 시도에 대해 유엔총회는 우크라이나의 영토 보전을 재확인하고 주민투표의 효력을 인정하지 않았습니다.",
+  "url": "https://mandates.un.org/mandate/A/RES/68/262",
+  "source": "UN",
+  "topics": [
+   "ukraine"
+  ],
+  "place": "우크라이나 · 크림반도",
+  "lon": 34.1,
+  "lat": 44.95,
+  "unmapped": false,
+  "evidence": "기록",
+  "note": "사건의 대표 위치를 표시합니다. 현재 전선·점령 범위·발사 지점은 나타내지 않습니다. 본문은 표시된 시점의 기록입니다.",
+  "dateText": "2014.03",
+  "locationKind": "대표 사건 위치"
+ },
+ {
+  "id": "894",
+  "start": 2022,
+  "end": 2022,
+  "category": "war",
+  "title": "러시아의 우크라이나 전면 침공",
+  "summary": "2월 24일 러시아가 우크라이나 전역으로 군사 공격을 확대했습니다. 2014년부터 이어진 전쟁의 새로운 단계였습니다.",
+  "url": "https://www.un.org/sg/en/content/highlight/2022-02-24.html",
+  "source": "UN",
+  "topics": [
+   "ukraine"
+  ],
+  "place": "우크라이나 · 키이우",
+  "lon": 30.52,
+  "lat": 50.45,
+  "unmapped": false,
+  "evidence": "기록",
+  "note": "사건의 대표 위치를 표시합니다. 현재 전선·점령 범위·발사 지점은 나타내지 않습니다. 본문은 표시된 시점의 기록입니다.",
+  "dateText": "2022.02.24",
+  "locationKind": "대표 사건 위치"
+ },
+ {
+  "id": "895",
+  "start": 2022,
+  "end": 2022,
+  "category": "war",
+  "title": "부차 민간인 살해 조사",
+  "summary": "러시아군 점령 중 발생한 민간인 살해가 드러났으며 유엔 인권감시단은 현장 방문과 증언을 토대로 사례를 조사했습니다.",
+  "url": "https://ukraine.ohchr.org/en/UN-report-details-summary-executions-of-civilians-by-Russian-troops-in-northern-Ukraine-from-February-to-April",
+  "source": "UN",
+  "topics": [
+   "ukraine"
+  ],
+  "place": "우크라이나 · 부차",
+  "lon": 30.23,
+  "lat": 50.54,
+  "unmapped": false,
+  "evidence": "기록",
+  "note": "3월 피해와 이후 조사를 함께 기록합니다. 법원 판결과 조사기구의 판단은 구분하며 피해자 신원·자극적 묘사는 수록하지 않습니다.",
+  "dateText": "2022.03–04",
+  "locationKind": "대표 사건 위치",
+  "evidenceBasis": "유엔 조사"
+ },
+ {
+  "id": "896",
+  "start": 2022,
+  "end": 2022,
+  "category": "war",
+  "title": "흑해 곡물 협정 체결",
+  "summary": "우크라이나 곡물 수출을 재개하기 위한 협정이 튀르키예와 유엔의 중재로 이스탄불에서 체결됐습니다.",
+  "url": "https://www.un.org/ht/node/186392",
+  "source": "UN",
+  "topics": [
+   "ukraine"
+  ],
+  "place": "튀르키예 · 이스탄불",
+  "lon": 28.98,
+  "lat": 41.01,
+  "unmapped": false,
+  "evidence": "기록",
+  "note": "사건의 대표 위치를 표시합니다. 현재 전선·점령 범위·발사 지점은 나타내지 않습니다. 본문은 표시된 시점의 기록입니다.",
+  "dateText": "2022.07.22",
+  "locationKind": "대표 사건 위치",
+  "visual": "ship"
+ },
+ {
+  "id": "897",
+  "start": 2022,
+  "end": 2022,
+  "category": "war",
+  "title": "우크라이나의 헤르손 시 탈환",
+  "summary": "러시아군 철수 뒤 우크라이나군과 행정 당국이 헤르손 시로 돌아왔습니다.",
+  "url": "https://www.president.gov.ua/en/news/sogodni-istorichnij-den-mi-povertayemo-herson-zvernennya-pre-79101",
+  "source": "우크라이나 대통령실",
+  "topics": [
+   "ukraine"
+  ],
+  "place": "우크라이나 · 헤르손",
+  "lon": 32.62,
+  "lat": 46.64,
+  "unmapped": false,
+  "evidence": "기록",
+  "note": "우크라이나 당국의 당시 발표에 근거한 헤르손 시의 통제 변화입니다. 헤르손주 전체 탈환이나 현재 전선을 의미하지 않습니다.",
+  "dateText": "2022.11.11",
+  "locationKind": "대표 사건 위치"
+ },
+ {
+  "id": "898",
+  "start": 2023,
+  "end": 2023,
+  "category": "war",
+  "title": "카호우카 댐 파괴와 홍수",
+  "summary": "댐이 파괴되면서 하류에 큰 홍수가 발생하고 주민의 주거·식수·보건 환경이 훼손됐습니다.",
+  "url": "https://www.who.int/europe/news/item/13-06-2023-who-steps-up-its-humanitarian-response-in-southern-ukraine-following-the-destruction-of-the-kakhovka-dam",
+  "source": "WHO",
+  "topics": [
+   "ukraine"
+  ],
+  "place": "우크라이나 · 노바카호우카",
+  "lon": 33.37,
+  "lat": 46.78,
+  "unmapped": false,
+  "evidence": "기록",
+  "note": "피해와 인도주의적 결과를 기록합니다. 이 출처가 확정하지 않은 파괴 주체나 방법은 단정하지 않습니다.",
+  "dateText": "2023.06.06",
+  "locationKind": "대표 사건 위치",
+  "visual": "wave"
+ },
+ {
+  "id": "899",
+  "start": 2023,
+  "end": 2023,
+  "category": "war",
+  "title": "흑해 곡물 협정 종료",
+  "summary": "두 차례 연장됐던 협정이 7월 17일 종료되며 기존 체계의 곡물 운송이 중단됐습니다.",
+  "url": "https://www.un.org/ht/node/186392",
+  "source": "UN",
+  "topics": [
+   "ukraine"
+  ],
+  "place": "튀르키예 · 이스탄불",
+  "lon": 28.98,
+  "lat": 41.01,
+  "unmapped": false,
+  "evidence": "기록",
+  "note": "사건의 대표 위치를 표시합니다. 현재 전선·점령 범위·발사 지점은 나타내지 않습니다. 본문은 표시된 시점의 기록입니다.",
+  "dateText": "2023.07.17",
+  "locationKind": "대표 사건 위치",
+  "visual": "ship"
+ },
+ {
+  "id": "900",
+  "start": 2025,
+  "end": 2025,
+  "category": "war",
+  "title": "우크라이나 전면 침공 3년",
+  "summary": "유엔은 3년간 누적된 민간인 피해와 파괴를 보고하며 긴장 완화와 전투 종식을 촉구했습니다.",
+  "url": "https://dppa.un.org/en/node/99813",
+  "source": "UN",
+  "topics": [
+   "ukraine"
+  ],
+  "place": "우크라이나 · 키이우",
+  "lon": 30.52,
+  "lat": 50.45,
+  "unmapped": false,
+  "evidence": "기록",
+  "note": "사건의 대표 위치를 표시합니다. 현재 전선·점령 범위·발사 지점은 나타내지 않습니다. 본문은 표시된 시점의 기록입니다.",
+  "dateText": "2025.02",
+  "locationKind": "대표 사건 위치"
+ },
+ {
+  "id": "901",
+  "start": 2026,
+  "end": 2026,
+  "category": "war",
+  "title": "키이우·하르키우의 12월 공습 피해",
+  "summary": "AP는 우크라이나 당국을 인용해 두 도시에서 러시아 공격에 따른 민간인 사상과 기반시설 피해가 발생했다고 보도했습니다.",
+  "url": "https://apnews.com/article/5f9fcd99992f6305a0a738c6a37637cc",
+  "source": "AP",
+  "topics": [
+   "ukraine"
+  ],
+  "place": "우크라이나 · 키이우",
+  "lon": 30.52,
+  "lat": 50.45,
+  "unmapped": false,
+  "evidence": "기록",
+  "note": "2026년 12월 2일 보도 기준입니다. 사상자 집계는 갱신될 수 있어 고정된 수치를 표시하지 않습니다. 대표 위치는 키이우이며 하르키우 피해도 본문에 포함합니다.",
+  "dateText": "2026.12.02",
+  "locationKind": "대표 사건 위치",
+  "asOf": "2026-12-02"
+ },
+ {
+  "id": "902",
+  "start": 2015,
+  "end": 2015,
+  "category": "war",
+  "title": "이란 핵합의와 안보리 승인",
+  "summary": "이란 핵 프로그램을 제한하고 관련 제재를 해제하는 JCPOA 합의가 마련됐으며 안보리가 결의 2231로 승인했습니다.",
+  "url": "https://www.consilium.europa.eu/en/policies/jcpoa-iran-restrictive-measures/",
+  "source": "EU 이사회",
+  "topics": [
+   "iran"
+  ],
+  "place": "미국 · 뉴욕",
+  "lon": -73.97,
+  "lat": 40.75,
+  "unmapped": false,
+  "evidence": "기록",
+  "note": "점은 안보리 승인 장소입니다. 합의의 협상 장소나 군사 충돌 위치를 뜻하지 않습니다.",
+  "dateText": "2015.07",
+  "locationKind": "대표 사건 위치",
+  "visual": "scroll"
+ },
+ {
+  "id": "903",
+  "start": 2018,
+  "end": 2018,
+  "category": "war",
+  "title": "미국의 이란 핵합의 탈퇴",
+  "summary": "미국 대통령이 5월 8일 JCPOA 탈퇴를 발표하며 핵합의를 둘러싼 국제 갈등이 다시 커졌습니다.",
+  "url": "https://www.consilium.europa.eu/en/policies/jcpoa-iran-restrictive-measures/",
+  "source": "EU 이사회",
+  "topics": [
+   "iran"
+  ],
+  "place": "미국 · 워싱턴 D.C.",
+  "lon": -77.04,
+  "lat": 38.9,
+  "unmapped": false,
+  "evidence": "기록",
+  "note": "사건의 대표 위치를 표시합니다. 현재 전선·점령 범위·발사 지점은 나타내지 않습니다. 본문은 표시된 시점의 기록입니다.",
+  "dateText": "2018.05.08",
+  "locationKind": "대표 사건 위치",
+  "visual": "scroll"
+ },
+ {
+  "id": "904",
+  "start": 2024,
+  "end": 2024,
+  "category": "war",
+  "title": "이란의 이스라엘 직접 공격",
+  "summary": "이란이 드론과 미사일로 이스라엘을 공격했습니다. 이란은 다마스쿠스 영사시설 공격에 대한 대응이라고 밝혔습니다.",
+  "url": "https://commonslibrary.parliament.uk/research-briefings/cbp-10002/",
+  "source": "영국 하원도서관",
+  "topics": [
+   "iran"
+  ],
+  "place": "이스라엘 · 네게브",
+  "lon": 34.95,
+  "lat": 31.2,
+  "unmapped": false,
+  "evidence": "기록",
+  "note": "지도는 공격 대상 지역의 대표 위치입니다. 이란의 명분 설명과 그 정당성에 대한 판단은 구분합니다.",
+  "dateText": "2024.04.13–14",
+  "locationKind": "대표 사건 위치"
+ },
+ {
+  "id": "905",
+  "start": 2024,
+  "end": 2024,
+  "category": "war",
+  "title": "이스라엘의 이란 보복 공격",
+  "summary": "이란의 직접 공격 후 이스라엘의 제한적인 이란 내 공격이 보도되며 양국 간 직접 충돌이 이어졌습니다.",
+  "url": "https://acleddata.com/update/middle-east-overview-april-2024",
+  "source": "ACLED",
+  "topics": [
+   "iran"
+  ],
+  "place": "이란 · 이스파한",
+  "lon": 51.68,
+  "lat": 32.65,
+  "unmapped": false,
+  "evidence": "기록",
+  "note": "사건의 대표 위치를 표시합니다. 현재 전선·점령 범위·발사 지점은 나타내지 않습니다. 본문은 표시된 시점의 기록입니다.",
+  "dateText": "2024.04.19",
+  "locationKind": "대표 사건 위치"
+ },
+ {
+  "id": "906",
+  "start": 2025,
+  "end": 2025,
+  "category": "war",
+  "title": "이스라엘의 이란 공격과 나탄즈 피해",
+  "summary": "이스라엘의 군사 공격이 시작됐고 IAEA는 나탄즈를 포함한 핵시설 피해를 보고했습니다.",
+  "url": "https://digitallibrary.un.org/record/4084351/files/S_PV.9936-EN.pdf",
+  "source": "UN·IAEA",
+  "topics": [
+   "iran"
+  ],
+  "place": "이란 · 나탄즈",
+  "lon": 51.73,
+  "lat": 33.72,
+  "unmapped": false,
+  "evidence": "기록",
+  "note": "당시 확인된 시설 공격을 기록합니다. 핵무기 보유 여부나 전체 시설의 파괴 정도를 추정하지 않습니다.",
+  "dateText": "2025.06.13",
+  "locationKind": "대표 사건 위치"
+ },
+ {
+  "id": "907",
+  "start": 2025,
+  "end": 2025,
+  "category": "war",
+  "title": "미국의 이란 핵시설 공습",
+  "summary": "미국이 포르도·나탄즈·이스파한의 핵시설을 공격하며 이란과 이스라엘 사이의 충돌에 직접 개입했습니다.",
+  "url": "https://commonslibrary.parliament.uk/research-briefings/CBP-10284/",
+  "source": "영국 하원도서관",
+  "topics": [
+   "iran"
+  ],
+  "place": "이란 · 포르도",
+  "lon": 50.99,
+  "lat": 34.88,
+  "unmapped": false,
+  "evidence": "기록",
+  "note": "지도는 공격받은 세 시설 중 포르도의 대표 위치입니다. 피해 규모나 핵물질 상태는 별도 검증이 필요하므로 단정하지 않습니다.",
+  "dateText": "2025.06.22",
+  "locationKind": "대표 사건 위치"
+ },
+ {
+  "id": "908",
+  "start": 2026,
+  "end": 2026,
+  "category": "war",
+  "title": "미국·이스라엘의 이란 공동 공격",
+  "summary": "미국과 이스라엘의 이란 공격과 이란의 역내 보복 공격 이후 유엔 사무총장이 확전 방지와 외교를 촉구했습니다.",
+  "url": "https://turkiye.un.org/en/310903-bombing-iran-and-retaliatory-strikes-%E2%80%98-grave-threat-international-peace-and-security%E2%80%99",
+  "source": "UN",
+  "topics": [
+   "iran"
+  ],
+  "place": "이란 · 테헤란",
+  "lon": 51.39,
+  "lat": 35.69,
+  "unmapped": false,
+  "evidence": "기록",
+  "note": "2월 28일 공격 개시와 당시 유엔 발표에 관한 기록입니다. 이후 전쟁의 종료나 현재 전황을 단정하지 않습니다.",
+  "dateText": "2026.02.28",
+  "locationKind": "대표 사건 위치",
+  "asOf": "2026-02-28"
+ },
+ {
+  "id": "909",
+  "start": 2026,
+  "end": 2026,
+  "category": "war",
+  "title": "쿠웨이트 슈아이바항 드론 공격",
+  "summary": "AP는 이란 드론이 쿠웨이트의 미군 거점을 공격한 3월 1일 사건과 이후 미 육군 조사를 보도했습니다.",
+  "url": "https://apnews.com/article/ee2b263896389537ceccc015d38b05e9",
+  "source": "AP",
+  "topics": [
+   "iran"
+  ],
+  "place": "쿠웨이트 · 슈아이바항",
+  "lon": 48.16,
+  "lat": 29.04,
+  "unmapped": false,
+  "evidence": "기록",
+  "note": "공격 발생일은 3월 1일, 인용한 조사 보도는 12월 2일입니다. 피해 장소의 대표 위치이며 드론 발사 지점을 표시하지 않습니다.",
+  "dateText": "2026.03.01",
+  "locationKind": "대표 사건 위치",
+  "asOf": "2026-12-02"
+ },
+ {
+  "id": "910",
+  "start": 2023,
+  "end": 2023,
+  "category": "war",
+  "title": "하마스의 10월 7일 이스라엘 공격",
+  "summary": "하마스와 다른 무장단체가 이스라엘 남부를 공격해 민간인과 군인들을 살해하고 인질을 납치했습니다.",
+  "url": "https://www.un.org/unispal/document/october-2023-monthly-bulletin/",
+  "source": "UN",
+  "topics": [
+   "mideast"
+  ],
+  "place": "이스라엘 · 남부",
+  "lon": 34.51,
+  "lat": 31.52,
+  "unmapped": false,
+  "evidence": "기록",
+  "note": "사건의 대표 위치를 표시합니다. 현재 전선·점령 범위·발사 지점은 나타내지 않습니다. 본문은 표시된 시점의 기록입니다.",
+  "dateText": "2023.10.07",
+  "locationKind": "대표 사건 위치"
+ },
+ {
+  "id": "911",
+  "start": 2023,
+  "end": 2023,
+  "category": "war",
+  "title": "이스라엘의 가자지구 공습·지상작전",
+  "summary": "이스라엘이 가자지구에서 공습과 지상작전을 확대했습니다. 유엔은 대규모 민간인 피해와 인도주의적 위기를 경고했습니다.",
+  "url": "https://www.un.org/unispal/document/october-2023-monthly-bulletin/",
+  "source": "UN",
+  "topics": [
+   "mideast"
+  ],
+  "place": "팔레스타인 · 가자지구",
+  "lon": 34.46,
+  "lat": 31.5,
+  "unmapped": false,
+  "evidence": "기록",
+  "note": "2023년 10월 작전 확대에 관한 기록입니다. 가자 주민 전체와 하마스를 동일시하지 않으며 이후 모든 전황을 이 항목으로 요약하지 않습니다.",
+  "dateText": "2023.10",
+  "locationKind": "대표 사건 위치"
+ },
+ {
+  "id": "912",
+  "start": 2023,
+  "end": 2023,
+  "category": "war",
+  "title": "수단 내전의 발발",
+  "summary": "수단군과 신속지원군 사이의 무력 충돌이 하르툼 등지에서 시작돼 대규모 피란과 인도주의적 위기로 이어졌습니다.",
+  "url": "https://www.un.org/en/node/227412",
+  "source": "UN",
+  "topics": [
+   "other-conflicts"
+  ],
+  "place": "수단 · 하르툼",
+  "lon": 32.56,
+  "lat": 15.5,
+  "unmapped": false,
+  "evidence": "기록",
+  "note": "사건의 대표 위치를 표시합니다. 현재 전선·점령 범위·발사 지점은 나타내지 않습니다. 본문은 표시된 시점의 기록입니다.",
+  "dateText": "2023.04.15",
+  "locationKind": "대표 사건 위치"
+ }
+]);
+const eventAnnotations = {
+ "스테고사우루스의 시대": {
+  "topics": [
+   "dinosaurs"
+  ],
+  "visual": "armored",
+  "taxon": "Stegosaurus"
+ },
+ "시조새의 시대": {
+  "topics": [
+   "dinosaurs"
+  ],
+  "visual": "bird",
+  "taxon": "Archaeopteryx"
+ },
+ "티라노사우루스의 시대": {
+  "topics": [
+   "dinosaurs"
+  ],
+  "visual": "dinosaur",
+  "taxon": "Tyrannosaurus"
+ },
+ "초기 공룡의 등장": {
+  "topics": [
+   "dinosaurs"
+  ],
+  "visual": "raptor"
+ },
+ "칙술루브 충돌과 비조류 공룡 멸종": {
+  "topics": [
+   "earth"
+  ],
+  "visual": "meteor"
+ },
+ "캄브리아기의 동물 다양화": {
+  "topics": [
+   "earth"
+  ],
+  "visual": "shell"
+ },
+ "페름기 말 대멸종": {
+  "topics": [
+   "earth"
+  ],
+  "visual": "meteor"
+ },
+ "트라이아스기 말 대멸종": {
+  "topics": [
+   "earth"
+  ],
+  "visual": "meteor"
+ },
+ "올도완 석기 전통": {
+  "topics": [
+   "humans"
+  ],
+  "visual": "archive"
+ },
+ "호모 사피엔스의 등장": {
+  "topics": [
+   "humans"
+  ],
+  "visual": "archive"
+ },
+ "쇼베 동굴의 그림": {
+  "topics": [
+   "humans"
+  ],
+  "visual": "art"
+ },
+ "싸이의 《강남스타일》 공개": {
+  "topics": [
+   "meme",
+   "korea"
+  ],
+  "extraCategory": "viral"
+ },
+ "알파고와 이세돌의 대국": {
+  "topics": [
+   "ai",
+   "korea"
+  ],
+  "extraCategory": "viral"
+ }
+};
+for (const e of events) {
+ if (e.category === "viral" && !e.topics) { e.topics = ["meme"]; e.evidence = "유행·콘텐츠"; }
+ if (eventAnnotations[e.title]) Object.assign(e,eventAnnotations[e.title]);
 }
-export function dateLabel(e){return (e.approximate ? '약 ' : '') + intervalLabel(e.start,e.end)}
+
+// End is the dataset boundary for ongoing records, never a claimed end of conflict.
+const invasion = events.find(e=>e.title==='러시아의 우크라이나 전면 침공');
+Object.assign(invasion, {end:2026,ongoing:true,asOf:'2026-12-02',evidence:'진행 중 · 확인 기준',
+ note:'2026년 12월 2일 보도까지 전쟁 지속을 확인했습니다. 데이터의 끝 연도인 2026년은 종전 연도가 아닙니다. 지도는 대표 위치이며 현재 전선이 아닙니다.',
+ extraSources:[{source:'AP · 2026년 12월 지속 확인',url:'https://apnews.com/article/5f9fcd99992f6305a0a738c6a37637cc'}]});
+const epstein = events.find(e=>e.title==='엡스타인 성착취 혐의 연방 기소');
+epstein.extraSources=[{source:'미 법무부 · 사망 발표',url:'https://www.justice.gov/usao-sdny/pr/statement-manhattan-us-attorney-death-defendant-jeffrey-epstein'}];
+
+export function nearby(year,window,category='all'){
+ return events.filter(e=>(category==='all'||e.category===category||e.extraCategory===category)&&e.start<=advanceYear(year,window)&&e.end>=advanceYear(year,-window));
+}
+export function dateLabel(e){if(e.ongoing) return `${e.start}–진행 중`; if(e.dateText) return e.dateText; return (e.approximate ? '약 ' : '') + intervalLabel(e.start,e.end)}
+
+export const topicCatalog = {
+ viral: {all:'전체',meme:'밈·챌린지',ai:'AI',streaming:'인터넷방송',korea:'한국 인터넷',controversy:'사건·논란',conspiracy:'음모론·허위정보',belief:'종교·강압 조직'},
+ nature: {all:'전체',dinosaurs:'공룡 도감',earth:'지구·생명',humans:'초기 인류'},
+ war: {all:'전체',ukraine:'러시아·우크라이나',iran:'이란',mideast:'이스라엘·팔레스타인','other-conflicts':'그 외 전쟁'}
+};
+export const matchesCategory = (e,category) => category === 'all' || e.category === category || e.extraCategory === category;
+export const matchesTopic = (e,topic) => topic === 'all' || (e.topics || []).includes(topic) || (topic === 'other-conflicts' && e.category === 'war' && !(e.topics || []).some(t => ['ukraine','iran','mideast'].includes(t)));
