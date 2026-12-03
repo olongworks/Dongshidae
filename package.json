@@ -1,0 +1,12 @@
+{
+  "name": "dongshidae",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "동시대 — 지도와 시간축으로 탐색하는 세계사 웹",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test learning.test.js journal.test.js"
+  },
+  "engines": { "node": ">=20" }
+}

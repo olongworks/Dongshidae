@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>동시대 — 세계의 같은 시간</title>
+<meta name="theme-color" content="#ffffff">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
+<link rel="stylesheet" href="/style.css">
+<script type="module" src="/app.js"></script>
+</head>
+<body>
+<div id="ambient" aria-hidden="true"><div class="plane floor"></div><div class="plane ceiling"></div></div>
+<div class="page">
+
+  <header class="row grid head">
+    <a href="/" class="cell logo">동시대</a>
+    <div class="cell meta mono"><span>WORLD IN PARALLEL</span><span id="meta-count">BC 3500 — 2026</span></div>
+    <button id="open-search" class="cell act">검색 <kbd>/</kbd></button>
+    <button id="random" class="cell act">무작위 사건 <kbd>R</kbd></button>
+    <button id="about" class="cell act">이 지도에 관하여</button>
+  </header>
+
+
+  <nav class="row grid filters" aria-label="역사 주제"></nav>
+  <div class="row grid nowrow">
+    <div class="yearbox mono"><span id="big-year" aria-live="polite"></span><span id="year-range"></span><span id="year-stat"></span></div>
+    <div class="now mono" id="ticker" aria-label="이 해에 진행 중인 사건"></div>
+  </div>
+
+  <details class="row learning-routes">
+    <summary><strong>주제로 따라 읽기</strong></summary>
+    <div class="tour-controls">
+      <label for="tour-select">관심 있는 흐름</label><select id="tour-select"></select>
+      <button id="tour-start">첫 장면부터 읽기 →</button>
+      <button id="tour-prev" aria-label="읽기 경로 이전 장면">← 이전</button>
+      <button id="tour-next" aria-label="읽기 경로 다음 장면">다음 →</button>
+    </div>
+    <p id="tour-status" role="status"></p>
+    <ol id="tour-steps" aria-label="주제별 읽기 순서"></ol>
+  </details>
+
+  <details class="row era-guide" open>
+    <summary><strong id="era-title"></strong><span id="era-dates" class="mono"></span></summary>
+    <p id="era-summary"></p><p id="era-question"></p>
+    <div id="era-anchors" aria-label="원하는 순서로 열어보는 대표 사건"></div>
+  </details>
+
+  <section class="row grid workspace">
+    <div class="cell map-panel">
+      <div class="bar mono">
+        <span>(02) 지도 <button id="open-journal" class="journey-toggle" aria-expanded="false" aria-controls="journey-panel">내 기록</button></span>
+        <span id="map-caption">세계지도 불러오는 중…</span>
+        <span class="zoom"><button id="zoom-out" aria-label="지도 축소">−</button><button id="zoom-reset" aria-label="원래 크기">1×</button><button id="zoom-in" aria-label="지도 확대">+</button></span>
+      </div>
+      <div id="viewport">
+        <canvas id="dots" aria-hidden="true"></canvas>
+        <svg id="map" viewBox="0 0 1080 480" preserveAspectRatio="none" role="img" aria-label="할프톤 세계지도">
+          <g id="map-grid"></g><g id="map-coast"></g><g id="map-names"></g>
+        </svg>
+        <svg id="journey-map" aria-hidden="true"></svg>
+        <div id="markers"></div>
+        <div id="tooltip" class="tooltip glass mono" hidden></div>
+      </div>
+      <div class="bar mono"><div class="legend"></div><span>휠 확대 · 드래그 이동 · 숫자 묶음을 누르면 확대</span></div>
+    </div>
+    <aside id="detail" class="cell" aria-label="선택한 사건" aria-live="polite"></aside>
+  </section>
+
+  <section id="journey-panel" class="row journey-panel" aria-label="나의 탐색 기록" hidden>
+    <div class="bar">
+      <div><strong>나의 탐색</strong><span id="journey-count" class="mono">0개 기록</span></div>
+      <button id="journey-toggle" class="journey-toggle mono" aria-pressed="true">경로 숨기기</button>
+    </div>
+    <p class="journey-help">메모를 남긴 순서 · 연도와 주제에 관계없이 전체 기록 표시</p>
+    <p id="journal-status" class="journal-status" role="status">메모는 이 브라우저에 저장됩니다.</p>
+    <details id="journey-records" open><summary>기록 펼치기</summary><ol id="journey-list"></ol></details>
+  </section>
+
+  <section class="row timeline" aria-label="시간 탐색">
+    <div class="controls grid">
+      <label class="cell year-cell mono">연도 <input id="year-number" title="기원전은 음수로 입력합니다. 예: -500은 기원전 500년" aria-label="연도, 기원전은 음수로 입력" type="number" min="-3500" max="2026" value="1968"></label>
+      <button id="previous" class="cell act" aria-label="이전 사건 연도 ([)">이전 사건</button>
+      <button id="play" class="cell act play">재생</button>
+      <button id="next" class="cell act" aria-label="다음 사건 연도 (])">다음 사건</button>
+      <label class="cell mono sel">속도 <select id="speed"><option value="1">1년/초</option><option value="5" selected>5년/초</option><option value="20">20년/초</option></select></label>
+      <label class="cell mono sel">범위 <select id="window"><option value="0">해당 연도</option><option value="5">±5년</option><option value="15" selected>±15년</option><option value="50">±50년</option><option value="100">±100년</option><option value="250">±250년</option></select></label>
+    </div>
+    <div class="timeline-scope"><span id="timeline-scope-label" class="mono"></span><button id="timeline-focus" aria-pressed="false">현재 시대 확대</button></div>
+    <div class="track" id="track">
+      <canvas id="density" aria-hidden="true"></canvas>
+      <div id="range-band" class="range-band" aria-hidden="true"></div>
+      <input id="year" type="range" min="-3499" max="2026" step="1" value="1968" aria-label="연도 이동">
+      <div id="track-tip" class="track-tip glass mono" hidden></div>
+    </div>
+    <div id="timeline-ticks" class="ticks mono" aria-hidden="true"></div>
+    <nav id="era-nav" class="presets grid" aria-label="시대 선택"><span class="cell mono label">시대 탐색</span></nav>
+  </section>
+
+  <section class="row index-section">
+    <div class="bar mono"><span>(04) 같은 시대의 다른 장면</span><span id="range-label"></span></div>
+    <ol id="events" class="index"></ol>
+  </section>
+
+  <footer class="row grid foot mono">
+    <span class="cell"><span id="footer-count"></span> · 기록이 없는 연도는 ‘사건이 없던 해’를 의미하지 않습니다.</span>
+    <span class="cell">← → 1년 · Shift 10년 · [ ] 사건 · Space 재생 · / 검색</span>
+    <span class="cell">지형 <a href="https://www.naturalearthdata.com/about/terms-of-use/" target="_blank" rel="noopener noreferrer">Natural Earth</a></span>
+  </footer>
+</div>
+
+<dialog id="search" class="palette" aria-label="사건 검색">
+  <div class="palette-input mono"><span>검색</span><input id="search-input" placeholder="사건, 장소, 연도 — 예: 혁명, 서울, 1919" autocomplete="off"><kbd>Esc</kbd></div>
+  <ul id="search-results" role="listbox"></ul>
+</dialog>
+
+<dialog id="info" class="info">
+  <div class="bar mono"><span>이 지도에 관하여</span><button id="close-info" aria-label="닫기">닫기 ×</button></div>
+  <div class="info-body">
+    <p>연도를 움직이면 선택한 범위와 기간이 겹치는 사건이 지도에 나타납니다. ‘±15년’은 같은 시대의 비교이며 모든 사건이 같은 해에 일어났다는 뜻은 아닙니다. 현재 선택하여 읽고 있는 사건 하나만 검게 채워진 마커로 표시됩니다. 선택한 사건의 파란 테두리와 연결선은 상세 패널의 포인트색과 이어집니다. 확대하면 사건 라벨에 국가·지역명을 함께 표시합니다. 다른 사건은 흰 배경으로 표시됩니다.</p>
+    <p>할프톤 지도는 현재의 해안선을 단순화한 지형입니다. 사건이 모인 지역일수록 점이 굵어지며, 과거의 국경이나 전선, 감염 확산 범위를 뜻하지 않습니다. 마커는 대표 지점입니다.</p>
+    <p>‘약’은 정확한 연도가 확정되지 않았거나 장기 변화의 대표 시점을 뜻합니다. 기원전은 연도 입력창에서 음수로 입력합니다. 시대 구분은 탐색 편의를 위한 것이며 전 세계의 공통 발전 단계를 뜻하지 않습니다.</p>
+    <p>주제별 읽기 순서는 사건을 비교하기 위한 안내이며, 직접적인 인과관계를 뜻하지 않습니다. 내 기록의 번호와 점선은 메모를 처음 남긴 순서입니다.</p>
+    <p id="info-coverage">기원전 3500년–서기 2026년의 사건 800개를 여섯 가지 주제로 선별한 학습용 초안입니다. 문화에는 음악·영화·문학·미술 등이 포함됩니다. 시대·지역별 수록 밀도는 고르지 않습니다.</p>
+  </div>
+</dialog>
+</body>
+</html>
