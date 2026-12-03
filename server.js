@@ -1,6 +1,6 @@
 import {createServer} from 'node:http';
 import {readFile} from 'node:fs/promises';
-const files={'/':['index.html','text/html; charset=utf-8'],'/app.js':['app.js','text/javascript'],'/events.js':['events.js','text/javascript'],'/journal.js':['journal.js','text/javascript'],'/learning.js':['learning.js','text/javascript'],'/style.css':['style.css','text/css'],'/land.json':['land.json','application/json']};
+const files={'/':['index.html','text/html; charset=utf-8'],'/app.js':['app.js','text/javascript'],'/events.js':['events.js','text/javascript'],'/journal.js':['journal.js','text/javascript'],'/learning.js':['learning.js','text/javascript'],'/game.js':['game.js','text/javascript'],'/style.css':['style.css','text/css'],'/land.json':['land.json','application/json']};
 createServer(async(req,res)=>{
  const file=files[req.url?.split('?')[0]];
  if(!file){res.writeHead(404).end();return}

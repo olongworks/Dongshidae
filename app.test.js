@@ -1,7 +1,7 @@
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-const data=await import('./events.js'),learning=await import('./learning.js'),journal=await import('./journal.js');
+const data=await import('./events.js'),learning=await import('./learning.js'),journal=await import('./journal.js'),game=await import('./game.js');
 const app=readFileSync(new URL('./app.js',import.meta.url),'utf8').replace(/^import .*;\n/gm,'');
 const elementMap=new Map(),all=[];
 const context2d=new Proxy({getImageData:()=>({data:new Uint8ClampedArray(2160*960*4)}),measureText:s=>({width:s.length*7})},{get:(o,k)=>k in o?o[k]:()=>{}});
@@ -12,7 +12,7 @@ class El {
 const get=s=>{if(!elementMap.has(s))elementMap.set(s,new El());return elementMap.get(s);};
 const document={body:new El(),hidden:false,querySelector:get,querySelectorAll:s=>s==='[data-era]'?all.filter(e=>e.dataset.era):s==='.filters button'?get('.filters').children:[],createElement:t=>new El(t),createElementNS:(_,t)=>new El(t),createTextNode:t=>({textContent:t}),createDocumentFragment:()=>new El('fragment'),addEventListener(){}};
 const frames=[],handlers={};
-const sandbox={...data,...learning,...journal,document,window:{devicePixelRatio:1,addEventListener:(k,f)=>handlers[k]=f},devicePixelRatio:1,localStorage:{getItem:()=>null,setItem(){}},location:{hash:'#-500-412'},history:{replaceState(){}},console,requestAnimationFrame:f=>(frames.push(f),frames.length),cancelAnimationFrame(){},setTimeout,clearTimeout,Path2D:class{moveTo(){}arc(){}},fetch:async()=>({ok:true,json:async()=>({features:[]})})};
+const sandbox={...data,...learning,...journal,...game,document,window:{devicePixelRatio:1,addEventListener:(k,f)=>handlers[k]=f},devicePixelRatio:1,localStorage:{getItem:()=>null,setItem(){}},location:{hash:'#-500-412'},history:{replaceState(){}},console,requestAnimationFrame:f=>(frames.push(f),frames.length),cancelAnimationFrame(){},setTimeout,clearTimeout,Path2D:class{moveTo(){}arc(){}},fetch:async()=>({ok:true,json:async()=>({features:[]})})};
 vm.createContext(sandbox);vm.runInContext(app,sandbox);
 await new Promise(r=>setTimeout(r,0));while(frames.length)frames.shift()();
 assert.equal(vm.runInContext('state.year',sandbox),-500);
@@ -172,3 +172,45 @@ sandbox.localStorage.setItem=()=>{throw Error('Quota exceeded');};
 byClass(get('#fishing-water'),'time-light')[0].onclick();assert.equal(vm.runInContext('fishing.saved',sandbox),false);
 vm.runInContext('closeFishing()',sandbox);
 console.log('PASS: fishing era decks, duplicate guards, five-catch completion, persistence, next round, storage failure and return camera');
+
+// Earlier-or-later: answering reveals years, right answers grow the streak and light up the discovery map, a wrong answer ends the run.
+{
+ const writes=[];sandbox.localStorage.setItem=(key,value)=>writes.push({key,value});
+ vm.runInContext("state.zoom=2;state.mapMode='era'",sandbox);
+ get('#duel-start').onclick();
+ assert.equal(vm.runInContext('duel.active',sandbox),true);
+ assert.equal(vm.runInContext("state.mapMode",sandbox),'discovery');
+ assert.equal(get('#duel-panel').hidden,false);
+ const cards=()=>byClass(get('#duel-panel'),'duel-card');
+ assert.equal(cards().length,2);
+ assert(cards().every(c=>c.children.some(ch=>ch.textContent==='????')),'years hidden before answering');
+ assert.equal(get('#duel-pins').children.length,2);
+ const before=vm.runInContext('discovered.size',sandbox);
+ const earlierIndex=vm.runInContext('duel.pair[0].start<duel.pair[1].start?0:1',sandbox);
+ cards()[earlierIndex].onclick();
+ assert.equal(vm.runInContext('duel.streak',sandbox),1);
+ assert.equal(vm.runInContext('duel.best',sandbox),1);
+ assert(vm.runInContext('discovered.size',sandbox)>before,'discovery grows');
+ assert(writes.some(w=>w.key===game.DUEL_KEY)&&writes.some(w=>w.key===game.DISCOVERY_KEY));
+ const years=byClass(get('#duel-panel'),'duel-year mono');assert.equal(years.length,2);assert(years.every(y=>y.textContent!=='????'),'years revealed');
+ vm.runInContext('continueDuel()',sandbox);
+ const later=vm.runInContext('duel.pair[0].start<duel.pair[1].start?1:0',sandbox);
+ cards()[later].onclick();
+ assert.equal(vm.runInContext('duel.answer.right',sandbox),false);
+ assert.equal(vm.runInContext('duel.best',sandbox),1);
+ byClass(get('#duel-panel'),'duel-next')[0].onclick();
+ assert.equal(vm.runInContext('duel.streak',sandbox),0);
+ vm.runInContext('closeDuel()',sandbox);
+ assert.equal(vm.runInContext('duel.active',sandbox),false);
+ assert.equal(vm.runInContext('state.mapMode',sandbox),'era');
+ assert.equal(vm.runInContext('state.zoom',sandbox),2);
+ // Opening an event counts as a discovery; the map toggle shows progress per region.
+ const size=vm.runInContext('discovered.size',sandbox);
+ vm.runInContext("choose(events.find(e=>!discovered.has(e.id)&&!e.unmapped).id)",sandbox);
+ assert.equal(vm.runInContext('discovered.size',sandbox),size+1);
+ get('#discovery-toggle').onclick();
+ assert.equal(get('#discovery-bar').hidden,false);
+ get('#discovery-toggle').onclick();
+ assert.equal(get('#discovery-bar').hidden,true);
+ console.log('PASS: earlier-or-later streaks, reveal, wrong-answer reset, persistence, discovery map toggle and return camera');
+}

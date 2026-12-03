@@ -1,18 +1,34 @@
 import {events, categories, nearby, dateLabel, topicCatalog, matchesCategory, matchesTopic} from './events.js';
 import {MIN_YEAR, MAX_YEAR, yearLabel, intervalLabel, yearIndex, indexYear, advanceYear, yearDistance, parseYearHash, eras, eraFor, readingPaths, domainBounds, isDeepTime, ageLabel, densityBuckets, segmentedBounds, comparisonScene} from './learning.js';
 import {JOURNAL_KEY, cleanJournal, updateJournal} from './journal.js';
+import {DUEL_KEY, DISCOVERY_KEY, duelPool, pickPair, isEarlier, cleanIds, cleanDuel, regions, coverage, percent} from './game.js';
 
 const $ = selector => document.querySelector(selector);
 let MIN = -12000, MAX = MAX_YEAR;
 const MAP_W = 1080, MAP_H = 480;
 const INK = '#0d0d0d', SOFT = '#b8b7b1';
-const state = {year: 1968, window: 15, category: 'all', topic: 'all', selected: '19', playing: false, speed: 5, zoom: 1, x: 0, y: 0};
+const state = {year: 1968, window: 15, category: 'all', topic: 'all', selected: '19', playing: false, speed: 5, zoom: 1, x: 0, y: 0, mapMode: 'era'};
 
 // 개인 기록은 브라우저 로컬에만 저장합니다.
 let journal = [], journalStorageAvailable = true, journeyVisible = true, journalOpen = false;
 try {
   journal = cleanJournal(JSON.parse(localStorage.getItem(JOURNAL_KEY) || '[]'), new Set(events.map(e => e.id)));
 } catch { journalStorageAvailable = false; }
+
+// ---------- 내 지도 밝히기: 본 사건·맞힌 사건·낚은 사건 주변의 지도가 채워집니다 ----------
+let discovered = new Set(), discoveryStorage = true;
+try {
+  discovered = new Set(cleanIds(JSON.parse(localStorage.getItem(DISCOVERY_KEY) || '[]'), new Set(events.map(e => e.id))));
+} catch { discoveryStorage = false; }
+for (const entry of journal) discovered.add(entry.id);
+function discover(ids) {
+  let added = 0;
+  for (const id of ids) if (id && events.some(e => e.id === id) && !discovered.has(id)) { discovered.add(id); added++; }
+  if (!added) return 0;
+  try { localStorage.setItem(DISCOVERY_KEY, JSON.stringify([...discovered])); discoveryStorage = true; } catch { discoveryStorage = false; }
+  if (state.mapMode === 'discovery') drawMap(currentList);
+  return added;
+}
 
 // ---------- 공용 ----------
 // 픽셀 아이콘 (12×12). 한 칸이 화면 1px에 맞도록 그려서 경계가 고르게 보입니다.
@@ -492,13 +508,17 @@ async function loadLand() {
 // 할프톤 농도: 사건이 모인 곳일수록 진합니다. 연도·주제가 바뀔 때만 다시 계산합니다.
 function drawMap(list) {
   currentList = list;
-  heatKey = list.map(e => e.id + ':' + Number(activeIn(e, state.year))).join(',');
+  heatKey = state.mapMode === 'discovery' ? `discovery:${discovered.size}` : list.map(e => e.id + ':' + Number(activeIn(e, state.year))).join(',');
   paintDots();
+  renderDiscovery();
 }
 function heatFor(level) {
   if (level.key === heatKey) return level.heat;
-  const points = currentList.filter(e => !e.unmapped).map(e => [...project(e.lon, e.lat), activeIn(e, state.year) ? 1 : .55]);
-  const sigma2 = 2 * 42 * 42;
+  // 내 지도 모드: 연도와 상관없이 발견한 사건 주변만 밝힙니다.
+  const discovery = state.mapMode === 'discovery';
+  const source = discovery ? events.filter(e => discovered.has(e.id)) : currentList;
+  const points = source.filter(e => !e.unmapped).map(e => [...project(e.lon, e.lat), discovery || activeIn(e, state.year) ? 1 : .55]);
+  const sigma2 = 2 * (discovery ? 13 : 42) ** 2;
   for (let i = 0; i < level.xs.length; i++) {
     let heat = 0;
     const x = level.xs[i], y = level.ys[i];
@@ -511,6 +531,63 @@ function heatFor(level) {
   level.key = heatKey;
   return level.heat;
 }
+
+// 내 지도 진행률: 대륙별로 밝힌 점의 비율
+// 내 지도 진행률은 기본 점 간격에서 따로 계산해 둡니다 (발견 수가 바뀔 때만).
+const coverageCache = {key: '', value: null, max: null};
+function lightCells(level, ids) {
+  const points = events.filter(e => ids.has(e.id) && !e.unmapped).map(e => project(e.lon, e.lat));
+  const sigma2 = 2 * 13 * 13, heat = new Float32Array(level.xs.length);
+  for (let i = 0; i < level.xs.length; i++) {
+    let h = 0;
+    for (const [px, py] of points) {
+      const d2 = (px - level.xs[i]) ** 2 + (py - level.ys[i]) ** 2;
+      if (d2 < 3000) h += Math.exp(-d2 / sigma2);
+    }
+    heat[i] = Math.min(1, h);
+  }
+  return coverage(level.xs, level.ys, heat);
+}
+// 진행률의 100%는 '모든 사건을 발견했을 때 밝혀지는 만큼'입니다 (사건이 없는 바다·사막까지 요구하지 않음).
+function discoveryStats() {
+  const level = LEVELS[0];
+  if (!level.xs) return null;
+  coverageCache.max ||= lightCells(level, new Set(events.map(e => e.id)));
+  const key = String(discovered.size);
+  if (coverageCache.key !== key) {
+    const mine = lightCells(level, discovered), max = coverageCache.max;
+    coverageCache.key = key;
+    coverageCache.value = {
+      lit: mine.lit, total: max.lit,
+      regions: Object.fromEntries(Object.entries(mine.regions).map(([id, c]) => [id, {lit: c.lit, total: max.regions[id].lit}])),
+    };
+  }
+  return coverageCache.value;
+}
+function renderDiscovery() {
+  const bar = $('#discovery-bar');
+  const on = state.mapMode === 'discovery';
+  bar.hidden = !on;
+  $('#discovery-toggle').setAttribute('aria-pressed', String(on));
+  if (!on) return;
+  bar.replaceChildren();
+  const stats = discoveryStats();
+  const total = node('div', 'discovery-total');
+  total.append(node('strong', '', stats ? `${percent(stats.lit, stats.total)}%` : '—'), node('span', '', `내 지도 · 발견 ${discovered.size}개`));
+  const list = node('div', 'discovery-regions');
+  for (const r of regions) {
+    const c = stats?.regions[r.id];
+    const item = node('span', 'discovery-region');
+    const meter = node('i');
+    const fill = node('b');
+    fill.style.width = `${c ? percent(c.lit, c.total) : 0}%`;
+    meter.append(fill);
+    item.append(document.createTextNode(r.name), meter, node('small', '', c ? `${percent(c.lit, c.total)}%` : '—'));
+    list.append(item);
+  }
+  bar.append(total, list, node('small', 'discovery-help', discovered.size ? (discoveryStorage ? '본 사건·맞힌 사건·낚은 사건 주변이 채워집니다.' : '저장 공간에 접근하지 못해 이번 화면에서만 기록됩니다.') : '사건을 열어보거나 "먼저일까, 나중일까"에서 맞히면 지도가 채워집니다.'));
+}
+$('#discovery-toggle').onclick = () => { state.mapMode = state.mapMode === 'discovery' ? 'era' : 'discovery'; drawMap(currentList); };
 
 // 정렬된 점 행에서 필요한 구간만 찾습니다.
 function lowerRow(ys, y) {
@@ -1076,11 +1153,13 @@ function render(windowOverride) {
 function choose(id) {
   stop();
   state.selected = id;
+  discover([id]);
   focusEvent(events.find(e => e.id === id));
   render();
 }
 function jumpTo(e) {
   stop();
+  discover([e.id]);
   if (!matchesCategory(e,state.category)) state.category='all';
   if (!matchesTopic(e,state.topic)) state.topic='all';
   state.year = e.start;
@@ -1194,6 +1273,13 @@ palette.addEventListener('click', e => { if (e.target === palette) palette.close
 // ---------- 키보드 ----------
 window.addEventListener('keydown', e => {
   if (fishing.active) {if(e.key==='Escape')closeFishing();return;}
+  if (duel.active) {
+    if (e.key === 'Escape') closeDuel();
+    else if (e.key === 'ArrowLeft' || e.key === '1') { e.preventDefault(); answerDuel(0); }
+    else if (e.key === 'ArrowRight' || e.key === '2') { e.preventDefault(); answerDuel(1); }
+    else if ((e.key === 'Enter' || e.key === ' ') && duel.answer) { e.preventDefault(); continueDuel(); }
+    return;
+  }
   if (e.target.closest('input, select, textarea, dialog')) return;
   if ((e.key === 'k' && (e.metaKey || e.ctrlKey)) || e.key === '/') { e.preventDefault(); openSearch(); return; }
   if (e.metaKey || e.ctrlKey || e.altKey) return;
@@ -1234,6 +1320,7 @@ try {
  fishing.albums=(Array.isArray(saved.albums)?saved.albums:[]).filter(a=>Array.isArray(a.ids)&&a.ids.length===5&&a.ids.every(id=>events.some(e=>e.id===id))).slice(-12);
  fishing.round=Number.isSafeInteger(saved.round)&&saved.round>=0?saved.round:fishing.albums.length;}
 }catch{fishing.saved=false;}
+discover(fishing.seen);
 function fishingDeck(era,seen,random=Math.random){
  const pool=events.filter(e=>!e.unmapped && e.start>=era.start && e.start<=era.end);
  // Shuffle unseen records first, then favour a geographically different next catch.
@@ -1260,7 +1347,7 @@ function persistFishing(){
  try{localStorage.setItem(FISHING_KEY,JSON.stringify({seen:fishing.seen,albums:fishing.albums,round:fishing.round}));fishing.saved=true;}catch{fishing.saved=false;}
 }
 function startFishing(){
- stop();if(!fishing.active)fishing.camera={zoom:state.zoom,x:state.x,y:state.y};
+ stop();if(duel.active)closeDuel();if(!fishing.active)fishing.camera={zoom:state.zoom,x:state.x,y:state.y};
  fishing.active=true;$('.page').classList.add('fishing-mode');
  state.zoom=1;state.x=state.y=0;transform();
  if(!fishing.deck.length)newFishingRound();else renderFishing();
@@ -1280,7 +1367,7 @@ function newFishingRound(){
 function catchMoment(id){
  if(!fishing.active || fishing.caught.includes(id) || !fishing.deck.some(e=>e.id===id) || fishing.caught.length>=5)return;
  const e=events.find(e=>e.id===id),fresh=!fishing.seen.includes(id);
- fishing.caught.push(id);if(fresh)fishing.seen.push(id);
+ fishing.caught.push(id);if(fresh)fishing.seen.push(id);discover([id]);
  fishingSound(fishing.caught.length-1);
  if(fishing.caught.length===5){fishing.albums.push({ids:[...fishing.caught],era:fishing.round%fishingEras.length});fishing.albums=fishing.albums.slice(-12);fishing.round++;}
  persistFishing();renderFishing();
@@ -1333,6 +1420,151 @@ function renderFishing(){
  }
 }
 $('#fishing-start').onclick=startFishing;
+
+// ---------- 먼저일까, 나중일까: 두 장면 중 먼저 일어난 쪽 고르기 (시간 제한 없음) ----------
+const duelEvents = duelPool(events);
+const duel = {active: false, pair: null, answer: null, streak: 0, recent: [], added: 0, camera: null, mode: 'era', timer: 0, best: 0, played: 0, correct: 0};
+try { Object.assign(duel, cleanDuel(JSON.parse(localStorage.getItem(DUEL_KEY) || 'null'))); } catch {}
+function saveDuel() { try { localStorage.setItem(DUEL_KEY, JSON.stringify({best: duel.best, played: duel.played, correct: duel.correct})); } catch {} }
+function duelTone(right) {
+  if (!fishing.sound) return;
+  try {
+    const Audio = window.AudioContext || window.webkitAudioContext; if (!Audio) return;
+    fishing.audio ||= new Audio(); const ctx = fishing.audio; ctx.resume().catch(() => {});
+    (right ? [523.25, 783.99] : [220, 174.61]).forEach((f, i) => {
+      const osc = ctx.createOscillator(), gain = ctx.createGain(), t = ctx.currentTime + i * .09;
+      osc.type = right ? 'sine' : 'triangle'; osc.frequency.value = f;
+      gain.gain.setValueAtTime(0, t); gain.gain.linearRampToValueAtTime(.06, t + .012); gain.gain.exponentialRampToValueAtTime(.001, t + .22);
+      osc.connect(gain); gain.connect(ctx.destination); osc.start(t); osc.stop(t + .24);
+    });
+  } catch {}
+}
+function startDuel() {
+  stop();
+  if (fishing.active) closeFishing();
+  if (!duel.active) { duel.camera = {zoom: state.zoom, x: state.x, y: state.y}; duel.mode = state.mapMode; }
+  duel.active = true;
+  state.mapMode = 'discovery';
+  $('.page').classList.add('duel-mode');
+  state.zoom = 1; state.x = state.y = 0; transform();
+  duel.streak = 0;
+  nextDuel();
+  drawMap(currentList);
+}
+function closeDuel() {
+  clearTimeout(duel.timer);
+  duel.active = false;
+  if (duel.camera) Object.assign(state, duel.camera);
+  state.mapMode = duel.mode;
+  $('.page').classList.remove('duel-mode');
+  $('#duel-panel').hidden = true;
+  $('#duel-pins').hidden = true;
+  render(); transform();
+}
+function nextDuel() {
+  clearTimeout(duel.timer);
+  duel.pair = pickPair(duelEvents, duel.streak, Math.random, duel.recent);
+  duel.answer = null; duel.added = 0;
+  duel.recent = [...duel.recent, ...duel.pair.map(e => e.id)].slice(-80);
+  renderDuel();
+}
+function continueDuel() {
+  if (!duel.answer) return;
+  if (!duel.answer.right) duel.streak = 0;
+  nextDuel();
+}
+function answerDuel(index) {
+  if (!duel.active || duel.answer || !duel.pair) return;
+  const pick = duel.pair[index], other = duel.pair[1 - index];
+  const right = isEarlier(pick, other);
+  duel.answer = {index, right};
+  duel.played++;
+  if (right) { duel.correct++; duel.streak++; duel.best = Math.max(duel.best, duel.streak); }
+  saveDuel();
+  duel.added = discover(duel.pair.map(e => e.id));
+  duelTone(right);
+  renderDuel();
+  // 맞히면 잠시 결과를 보여준 뒤 바로 다음 문제로 넘어갑니다.
+  if (right) duel.timer = setTimeout(() => { if (duel.active && duel.answer?.right) nextDuel(); }, 1400);
+}
+function renderDuel() {
+  if (!duel.active) return;
+  const panel = $('#duel-panel');
+  panel.hidden = false;
+  panel.replaceChildren();
+  const stats = discoveryStats();
+  const head = node('div', 'duel-head');
+  const title = node('div', 'duel-title');
+  title.append(node('small', 'mono', 'EARLIER OR LATER'), node('h2', '', '먼저 일어난 쪽은?'));
+  const score = node('div', 'duel-score');
+  const streak = node('span', 'duel-streak');
+  streak.append(node('b', '', String(duel.streak)), node('small', 'mono', '연속'));
+  const best = node('span', '');
+  best.append(node('b', '', String(duel.best)), node('small', 'mono', '최고'));
+  const map = node('span', '');
+  map.append(node('b', '', stats ? `${percent(stats.lit, stats.total)}%` : '—'), node('small', 'mono', '내 지도'));
+  const leave = node('button', 'duel-leave', '탐색으로 돌아가기');
+  leave.onclick = closeDuel;
+  score.append(streak, best, map, leave);
+  head.append(title, score);
+
+  const cards = node('div', 'duel-cards');
+  const [a, b] = duel.pair;
+  const earlier = a.start < b.start ? a : b;
+  const built = [];
+  duel.pair.forEach((e, i) => {
+    const card = node('button', 'duel-card');
+    if (duel.answer) {
+      card.classList.toggle('earlier', e === earlier);
+      card.classList.toggle('picked', duel.answer.index === i);
+      card.classList.toggle('wrong', duel.answer.index === i && !duel.answer.right);
+      card.disabled = true;
+    }
+    card.setAttribute('aria-label', `${i ? '오른쪽' : '왼쪽'} · ${e.title} · ${e.place}`);
+    const top = node('div', 'duel-card-top');
+    top.append(node('span', 'duel-key mono', i ? 'B · →' : 'A · ←'), glyphOf(e));
+    card.append(top, node('strong', '', e.title), node('small', '', e.place));
+    card.append(node('span', 'duel-year mono', duel.answer ? dateLabel(e) : '????'));
+    if (duel.answer) card.append(node('span', 'duel-tag mono', e === earlier ? '먼저' : '나중'));
+    card.onclick = () => answerDuel(i);
+    built.push(card);
+  });
+  cards.append(built[0], node('span', 'duel-vs mono', 'VS'), built[1]);
+
+  const foot = node('div', 'duel-foot');
+  if (duel.answer) {
+    const gap = Math.abs(a.start - b.start);
+    const message = duel.answer.right
+      ? `정답! ${gap.toLocaleString('ko-KR')}년 차이였어요.`
+      : `아쉬워요. ‘${earlier.title}’이 ${gap.toLocaleString('ko-KR')}년 먼저예요. 이번 기록 ${duel.streak}연속.`;
+    foot.append(node('p', duel.answer.right ? 'duel-result right' : 'duel-result wrong', message + (duel.added ? ` 지도에 새 장면 ${duel.added}개가 밝혀졌어요.` : '')));
+    const next = node('button', 'duel-next', duel.answer.right ? '다음 →' : '한 판 더 →');
+    next.onclick = continueDuel;
+    const look = node('button', 'duel-look', '이 사건들 살펴보기 ↗');
+    look.onclick = () => { const target = duel.answer.right ? earlier : duel.pair[duel.answer.index]; closeDuel(); openLearningEvent(target); };
+    foot.append(look, next);
+  } else {
+    foot.append(node('p', 'duel-result', '연도를 몰라도 괜찮아요. 감으로 골라보세요. ← → 키로도 고를 수 있어요.'));
+  }
+  panel.append(head, cards, foot);
+  renderDuelPins();
+}
+// 지도 위에 두 사건의 위치를 A·B로 표시합니다.
+function renderDuelPins() {
+  const pins = $('#duel-pins');
+  pins.hidden = !duel.active;
+  pins.replaceChildren();
+  if (!duel.active || !duel.pair) return;
+  duel.pair.forEach((e, i) => {
+    const [x, y] = project(e.lon, e.lat);
+    const pin = node('span', 'duel-pin mono', i ? 'B' : 'A');
+    pin.style.left = `${x / MAP_W * 100}%`;
+    pin.style.top = `${y / MAP_H * 100}%`;
+    if (duel.answer) pin.append(node('small', '', dateLabel(e)));
+    pins.append(pin);
+  });
+}
+$('#duel-start').onclick = startDuel;
 
 // ---------- 시작 (#연도-사건 복원) ----------
 const restored = parseYearHash(location.hash);

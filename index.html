@@ -26,7 +26,9 @@
 
 
   <div class="row play-entry"><div><strong>시간 낚시</strong><span>빛을 잡아, 세계의 한 장면을 모으세요.</span></div><button id="fishing-start">놀러 가기 ↗</button></div>
+  <div class="row play-entry duel-entry"><div><strong>먼저일까, 나중일까</strong><span>두 장면 중 먼저 일어난 쪽을 고르세요. 맞힐수록 내 지도가 밝아져요.</span></div><button id="duel-start">도전하기 ↗</button></div>
   <section id="fishing-toolbar" class="row" hidden></section>
+  <section id="duel-panel" class="row" hidden aria-live="polite"></section>
 
   <div class="row history-modes"><button id="natural-mode" aria-pressed="false">자연·선사</button><button id="human-mode" aria-pressed="true">문명·세계사</button></div>
   <nav class="row grid filters" aria-label="역사 주제"></nav>
@@ -57,7 +59,7 @@
   <section class="row grid workspace">
     <div class="cell map-panel">
       <div class="bar mono">
-        <span>(02) 지도 <button id="open-journal" class="journey-toggle" aria-expanded="false" aria-controls="journey-panel">내 기록</button></span>
+        <span>(02) 지도 <button id="open-journal" class="journey-toggle" aria-expanded="false" aria-controls="journey-panel">내 기록</button> <button id="discovery-toggle" class="journey-toggle" aria-pressed="false">내 지도</button></span>
         <span id="map-caption">세계지도 불러오는 중…</span>
         <span class="zoom"><button id="zoom-out" aria-label="지도 축소">−</button><button id="zoom-reset" aria-label="원래 크기">1×</button><button id="zoom-in" aria-label="지도 확대">+</button></span>
       </div>
@@ -69,10 +71,12 @@
         <svg id="journey-map" aria-hidden="true"></svg>
         <div id="markers"></div>
         <div id="fishing-water" hidden aria-label="시간 낚시 지도"></div>
+        <div id="duel-pins" hidden aria-hidden="true"></div>
         <div id="fishing-reveal" hidden aria-live="polite"></div>
         <section id="map-story" aria-label="지도 안 사건 탐색" hidden></section>
         <div id="tooltip" class="tooltip glass mono" hidden></div>
       </div>
+      <div id="discovery-bar" class="bar discovery-bar" hidden></div>
       <div class="bar mono"><div class="legend"></div><span>휠 확대 · 드래그 이동 · 숫자 묶음을 누르면 확대</span></div>
     </div>
     <aside id="detail" class="cell" aria-label="선택한 사건" aria-live="polite"></aside>
